@@ -8,12 +8,18 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  const drawn = function (coverage) {
+    return !coverage || !coverage.components || coverage.components.total + coverage.flows.total > 0;
+  };
+
   function summary(counts, coverage) {
+    if (!drawn(coverage)) return "Nothing to review yet.";
     const bits = [];
     if (counts.high) bits.push(counts.high + " high");
     if (counts.medium) bits.push(counts.medium + " medium");
     if (counts.low) bits.push(counts.low + " low");
     const found = bits.length ? bits.join(", ") : "Nothing to flag";
+    if (!coverage) return found + "."; // a comparison counts what the change did, not what the drawing names
     const fc = coverage.framework;
     return found + ". Controls are named on " + coverage.named + "% of the elements" +
       (fc ? " and in " + fc.addressed.length + " of the " + fc.expected + " " + fc.label + " areas." : ".");
@@ -31,28 +37,32 @@
       fc.addressed.map(function (a) { return row(a, "named", ""); }).join("") + "</table>";
   }
 
-  // container: the element to fill. review: { findings, counts, coverage }.
+  // container: the element to fill. review: { findings, counts, coverage, clean },
+  // where clean is the sentence to show when there is no finding.
   // api: a viewer returned by HisnViewer.init.
   function render(container, review, api) {
     const f = review.findings || [];
     const counts = review.counts || { high: 0, medium: 0, low: 0 };
-    const coverage = review.coverage || { named: 0 };
+    const coverage = review.coverage || null;
+    const clean = !drawn(coverage)
+      ? "Write a zone, two components in it and the flow between them, and the review of the drawing appears here."
+      : review.clean || "Every place the rules look at names a control. That is about the drawing: it does not say the control is in place.";
     const open = container.getAttribute("data-open") === "1";
 
     let html =
-      '<div class="hn-review-head" role="button" tabindex="0">' +
+      '<div class="hn-review-head" role="button" tabindex="0" aria-expanded="' + open + '">' +
       '<span class="hn-review-title">Review</span>' +
       '<span class="hn-review-sum">' + esc(summary(counts, coverage)) + "</span>" +
       '<span class="hn-fold">' + (open ? "Hide" : "Show") + "</span>" +
       "</div>";
 
     if (!f.length) {
-      html += '<div class="hn-review-list"><p class="hn-clean">Every place the rules look at names a control. That is about the drawing: it does not say the control is in place.</p>' + coverageBlock(coverage) + "</div>";
+      html += '<div class="hn-review-list"><p class="hn-clean">' + esc(clean) + "</p>" + coverageBlock(coverage) + "</div>";
     } else {
       html += '<div class="hn-review-list">';
       for (const item of f) {
         html +=
-          '<div class="hn-finding" data-finding="' + esc(item.id) + '">' +
+          '<div class="hn-finding" role="button" tabindex="0" data-finding="' + esc(item.id) + '">' +
           '<span class="hn-sev hn-sev-' + esc(item.severity) + '">' + esc(item.severity.charAt(0).toUpperCase() + item.severity.slice(1)) + "</span>" +
           '<div class="hn-finding-body">' +
           '<div class="hn-finding-t">' + esc(item.title) + "</div>" +
@@ -69,6 +79,7 @@
     const toggle = function () {
       const isOpen = container.getAttribute("data-open") === "1";
       container.setAttribute("data-open", isOpen ? "0" : "1");
+      head.setAttribute("aria-expanded", String(!isOpen));
       const fold = container.querySelector(".hn-fold");
       if (fold) fold.textContent = isOpen ? "Show" : "Hide";
     };
@@ -88,6 +99,9 @@
         if (already) { api.clearFocus(); return; }
         el.classList.add("hn-picked");
         api.highlight(item.components, item.flows);
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
       });
     });
   }

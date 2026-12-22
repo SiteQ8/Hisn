@@ -39,3 +39,11 @@ test("the arabic report says every finding in arabic", () => {
   assert.ok(!/[a-z]{4,}/i.test(part), part.match(/[a-z]{4,}/i));
   assert.ok(!/undefined/.test(md));
 });
+
+test("a report without a finding says so in both languages", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hisn-"));
+  const src = join(dir, "t.hisn");
+  writeFileSync(src, 'title t\nzone a "A" trust=secure\ncomponent x "X" zone=a type=app\ncomponent y "Y" zone=a type=app\nflow x -> y "z"\n');
+  assert.ok(run(["report", src]).includes("Nothing to flag"));
+  assert.ok(run(["report", src, "--lang", "ar"]).includes("لا توجد ملاحظات"));
+});

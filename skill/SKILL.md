@@ -1,6 +1,6 @@
 ---
 name: hisn
-description: Use this skill when someone wants a security or compliance architecture drawn or reviewed. Hisn turns a short text source into a blueprint of trust zones, the components inside them, and the data flowing between them, colored by data classification and annotated with the controls each element maps to, and it reviews that blueprint for gaps such as sensitive data moving with no named control or a flow that skips a trust tier. It has reference blueprints for PCI DSS, SWIFT CSP, Zero Trust, HIPAA, GDPR, SOC 2, ISO 27001, IEC 62443, NCA ECC, NIS2, and CIS Controls, and it can check against a control set you supply. Trigger this for requests like "draw our cardholder data environment", "what would a zero trust architecture look like", "diagram where PHI flows", "review this architecture for control gaps", or "which controls cover which parts of this design".
+description: Use this skill when someone wants a security or compliance architecture drawn or reviewed. Hisn turns a short text source into a blueprint of trust zones, the components inside them, and the data flowing between them, coloured by data classification and annotated with the controls each element maps to, and it reviews that blueprint for gaps such as sensitive data moving with no named control or a flow that skips a trust tier. It has reference blueprints for PCI DSS, SWIFT CSP, Zero Trust, HIPAA, GDPR, SOC 2, ISO 27001, IEC 62443, NCA ECC, NIS2, and CIS Controls, and it can check against a control set you supply. Trigger this for requests like "draw our cardholder data environment", "what would a zero trust architecture look like", "diagram where PHI flows", "review this architecture for control gaps", or "which controls cover which parts of this design".
 ---
 
 # Hisn: security blueprints as code
@@ -152,7 +152,7 @@ The file is JSON with a label and a list of controls, each with an id and a titl
 - Put a gateway, firewall, or jump host at a boundary rather than drawing a long
   reach into a trusted zone. That is both better architecture and what the review
   expects.
-- Classify flows honestly. The classification drives the color and most of the
+- Classify flows honestly. The classification drives the colour and most of the
   review, so marking cardholder data as internal hides the finding rather than
   fixing it.
 - Name controls as the framework writes them, such as `Req 3.5`, `CSCF 1.1`,

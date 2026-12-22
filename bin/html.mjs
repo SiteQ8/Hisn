@@ -56,7 +56,7 @@ ${css}
 <body${light ? ' class="hn-light"' : ""}>
 <div id="hn-root" class="hn-app">
 ${toolbar}
-<div class="hn-stage">${svg}</div>
+<div class="hn-stage" style="--w:${model.width}">${svg}</div>
 ${panel}
 </div>
 <script>${viewer}</script>
@@ -66,7 +66,7 @@ ${panel}
   var opts = { keys:true, name:${JSON.stringify(name)}, title:${JSON.stringify(title)}, framework:${JSON.stringify(framework)},
     bg:${JSON.stringify(P.bg)}, text:${JSON.stringify(P.text)}, dim:${JSON.stringify(P.dim)}, line:${JSON.stringify(P.line)}, accent:${JSON.stringify(P.accent)} };
   var review = ${JSON.stringify(review)};
-  opts.flagged = window.HisnReview.flagged(review);
+  opts.flagged = ${options.diff ? "null" : "window.HisnReview.flagged(review)"};
   var api = window.HisnViewer.init(document.getElementById("hn-root"), opts);
   if(!api) return;
   window.HisnReview.render(document.getElementById("hn-review"), review, api);

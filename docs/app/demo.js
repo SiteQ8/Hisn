@@ -28,10 +28,13 @@ function render() {
     built = build(src.value, theme);
     err.textContent = "";
   } catch (e) {
-    err.textContent = e.message;
+    err.textContent = e.message.charAt(0).toUpperCase() + e.message.slice(1) + ". The drawing is from the last text that could be read.";
     return;
   }
-  stage.innerHTML = built.svg;
+  const blank = !built.ir.zones.length && !built.ir.components.length;
+  stage.innerHTML = blank
+    ? '<p class="empty">Choose a framework above, or write the first line in the text below: <code>zone dmz "DMZ" trust=dmz</code></p>'
+    : built.svg;
   stage.style.setProperty("--w", built.model.width);
   if (api) api.destroy();
   const P = palette(theme);

@@ -23,7 +23,7 @@ How to read a drawing:
 
 - Zones stand from the least trusted to the most trusted, and the wall gets thicker
   as trust rises.
-- The color of a flow is the class of the data it carries.
+- The colour of a flow is the class of the data it carries.
 - An opening in a wall is where a flow crosses it. A flow goes round the zones it
   does not enter.
 - **A dashed flow names no control.**
@@ -78,6 +78,7 @@ Draft under review  (pci)
   3 high, 1 medium, 0 low
   controls named on 40% of elements: 1 of 3 components, 1 of 2 flows
   sensitive flows with a named control: 1 of 2
+  controls referenced: Req 3.5, Req 6.2
 ```
 
 ![The draft, with the flow that names no control drawn dashed](docs/review.png)
@@ -152,12 +153,13 @@ $ hisn matrix cde.hisn
 | Req 1.3 | Segmentation firewall | web to fw |
 | Req 3.5 | Cardholder data store | fw to app, app to vault |
 | Req 3.6 | Key management HSM | app to hsm |
+...
 ```
 
 `hisn report cde.hisn -o review.md` writes the whole review as a report: a summary,
 each finding with its fix, the framework area by area, the zones and their
 components, what each control covers, and a place to sign. `--lang ar` writes it in
-Arabic.
+Arabic, and the areas of the framework keep their English titles.
 
 ## Reviewing a change
 
@@ -166,6 +168,8 @@ moved, and whether the change made the design weaker:
 
 ```
 $ hisn diff examples/change/before.hisn examples/change/after.hisn
+
+Card payments  compared with  Card payments
 
   zones       0 added, 0 removed, 0 changed
   components  1 added, 0 removed, 1 changed
@@ -336,6 +340,6 @@ The [About page](https://siteq8.github.io/Hisn/about/) shows where each of these
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).

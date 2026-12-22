@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.2
+
+- The page of a comparison paints only what changed. Components that a finding named
+  used to stand in red there, which is the colour of what was removed, and the review
+  below said that no control was named.
+- An empty page asks for a first line and no longer reports a clean review.
+- On a phone the drawing keeps a size that can be read and moves sideways, and the
+  review is shown to its end.
+- `serve` opens the About page.
+- The Arabic report is worded again, and both reports say what framework coverage
+  counts: the share of the areas, not all of them.
+- 119 tests.
+
 ## 0.8.1
 
 - The numbers on the drawings are those of the current editions, and each title or
@@ -20,7 +33,7 @@
   others, or along the wall inside its own. Names are wrapped where they used to be
   cut, and no label lies on another.
 - Trust is drawn as the thickness of the wall around a zone, and a crossing is an
-  opening in it. Color is kept for the data.
+  opening in it. Colour is kept for the data.
 - The Arabic report gives its findings in Arabic too.
 - `serve` works when Hisn is run through npx.
 - A diff of a right to left blueprint is drawn right to left.
@@ -136,7 +149,7 @@ short text source.
   secret, with control references on components and flows.
 - A trust tier layout that orders zones from least to most trusted, so the diagram
   reads as defence in depth, and marks flows that cross a boundary.
-- An SVG renderer with a glyph per component type, colored flows, and a legend for
+- An SVG renderer with a glyph per component type, coloured flows, and a legend for
   the trust levels and data classes in use.
 - Built in reference blueprints for PCI DSS, the SWIFT customer security
   programme, and Zero Trust.

@@ -65,7 +65,7 @@
 .hn-fold { color: var(--hn-accent); font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .hn-review-list { max-height: 240px; overflow-y: auto; border-top: 1px solid var(--hn-line); }
 .hn-review[data-open="0"] .hn-review-list { display: none; }
-.hn-finding { display: grid; grid-template-columns: 72px minmax(0, 1fr); padding: 12px 8px; border-bottom: 1px solid var(--hn-line); cursor: pointer; }
+.hn-finding { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 12px 8px; border-bottom: 1px solid var(--hn-line); cursor: pointer; }
 .hn-finding:hover, .hn-finding.hn-picked { background: var(--hn-panel); }
 .hn-sev { font-size: 14px; font-weight: 600; }
 .hn-sev-high { color: var(--hn-high); }
@@ -77,9 +77,23 @@
 .hn-finding-f:empty { display: none; }
 .hn-clean { margin: 0; padding: 12px 0; color: var(--hn-dim); font-size: 14px; }
 
+/* a drawing is wider than a phone: it keeps a size that can be read, and is moved sideways */
+@media (max-width: 700px) {
+  .hn-app { height: auto; }
+  .hn-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hn-toolbar :is(.hn-name, .hn-hint) { grid-column: 1 / -1; }
+  .hn-spacer { display: none; }
+  .hn-btn { min-height: 44px; }
+  .hn-stage { overflow-x: auto; }
+  .hn-stage .hn-svg { width: max(100%, calc(var(--w, 1000) * .95px)); height: auto; }
+  .hn-review-head { flex-wrap: wrap; }
+  .hn-review-title { flex: 1 0 100%; }
+  .hn-review-list { max-height: none; }
+}
+
 /* the framework, area by area */
 .hn-cover { width: 100%; border-collapse: collapse; font-size: 14px; }
-.hn-cover caption { padding: 12px 0 8px; font-weight: 600; text-align: start; }
+.hn-cover caption { padding: 24px 0 8px; font-weight: 600; text-align: start; }
 .hn-cover :is(th, td) { padding: 8px 16px 8px 0; border-top: 1px solid var(--hn-line); text-align: start; vertical-align: baseline; font-weight: 400; }
 .hn-cover th { width: 1%; font-weight: 600; white-space: nowrap; }
 .hn-cover td:last-child { width: 1%; padding-inline-end: 0; color: var(--hn-dim); }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hisn: security architecture drawn from text, then reviewed</title>
 <meta name="description" content="Write a security architecture as a few lines of text. Hisn draws its zones, components and data flows, and lists every place that names no control. Eleven frameworks to start from, among them PCI DSS, SWIFT CSP, ISO 27001, IEC 62443 and the Saudi ECC.">
-<link rel="stylesheet" href="app/styles.css?v=0.8.1">
+<link rel="stylesheet" href="app/styles.css?v=0.8.2">
 <style>
   @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
   @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
@@ -44,10 +44,12 @@
   .hn-toolbar { padding-block: 14px; }
   .hn-btn { min-height: 40px; }
   .hn-stage { padding-block: 8px 20px; border: 0; overflow-x: auto; }
-  .hn-stage .hn-svg { width: 100%; height: auto; min-width: 940px; max-width: calc(var(--w, 1360) * 1.08px); margin-inline: auto; }
+  .hn-stage .hn-svg { width: 100%; height: auto; min-width: calc(var(--w, 1360) * .8px); max-width: calc(var(--w, 1360) * 1.08px); margin-inline: auto; }
+  .empty { padding-block: 48px; color: var(--hn-dim); }
+  .empty code { display: block; margin-top: 8px; font: 14px/1.6 var(--mono); color: var(--hn-text); overflow-wrap: anywhere; }
 
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; padding-block: 40px 64px; border-top: 1px solid var(--hn-line); }
-  .write { display: flex; flex-direction: column; gap: 10px; }
+  .write { display: flex; flex-direction: column; gap: 10px; align-self: start; }
   .write label { font-weight: 600; font-size: 20px; }
   .write p { color: var(--hn-dim); font-size: 15px; }
   textarea { flex: 1; min-height: 520px; padding: 16px 18px; resize: vertical; background: var(--hn-panel); color: var(--hn-text); border: 1px solid var(--hn-line); border-radius: 4px; font: 13.5px/1.7 var(--mono); tab-size: 2; }
@@ -56,7 +58,7 @@
   .hn-review-title { flex: 1 0 100%; font-size: 20px; font-weight: 600; }
   .hn-review-sum { font-size: 15px; }
   .hn-fold { font-size: 15px; cursor: pointer; }
-  .hn-review-list { max-height: 560px; }
+  .hn-review-list { max-height: none; }
   .hn-review :is(.hn-sev, .hn-finding-t, .hn-finding-d, .hn-finding-f, .hn-clean, .hn-cover) { font-size: 15px; }
   .hn-review-title, .hn-finding-t, .hn-cover caption { font-weight: 600; }
 
@@ -74,6 +76,7 @@
 
   @media (min-width: 1040px) { .hn-stage { margin-inline: -26px; } }
   @media (max-width: 900px) {
+    .hn-stage .hn-svg { min-width: calc(var(--w, 1360) * .95px); margin-inline-start: -22px; }
     .intro, .desk { grid-template-columns: minmax(0, 1fr); }
     .intro { padding-block: 36px 24px; }
     textarea { min-height: 340px; }
@@ -82,8 +85,6 @@
     .run dd { margin-top: 4px; }
   }
   @media (max-width: 560px) {
-    .hn-spacer, .hn-hint { flex-basis: 100%; }
-    .hn-spacer { height: 0; }
     .top nav { width: 100%; justify-content: space-between; }
   }
 </style>
@@ -154,9 +155,9 @@
     <p>MIT licence</p>
   </div>
 </footer>
-<script src="app/viewer.js?v=0.8.1"></script>
-<script src="app/review.js?v=0.8.1"></script>
-<script type="module" src="app/demo.js?v=0.8.1"></script>
+<script src="app/viewer.js?v=0.8.2"></script>
+<script src="app/review.js?v=0.8.2"></script>
+<script type="module" src="app/demo.js?v=0.8.2"></script>
 <!-- guide -->
 <dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
   <div class="sq-in">

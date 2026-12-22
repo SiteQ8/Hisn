@@ -13,7 +13,7 @@ import { AR, findingAr } from "./report-ar.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const VERSION = "0.8.1";
+const VERSION = "0.8.2";
 
 function usage() {
   process.stdout.write(
@@ -210,7 +210,7 @@ function cmdDiff(args) {
     const review = {
       findings: d.regressions,
       counts: d.counts,
-      coverage: { named: 0, components: { total: 0, controlled: 0 }, flows: { total: 0, controlled: 0 }, sensitiveFlows: { total: 0, controlled: 0 }, controls: [], framework: null },
+      clean: "Nothing in this change weakens the design.",
     };
     writeFileSync(out, toHTML(r.model, r.svg, { theme: argValue(args, "--theme") === "light" ? "light" : "dark", review, diff: true }));
     console.log("");
@@ -256,7 +256,7 @@ function cmdReport(args) {
   catch (e) { console.error("hisn: could not read the source: " + e.message); return 2; }
   const ar = argValue(args, "--lang") === "ar";
   const T = ar ? AR
-    : { title: "Blueprint review report", source: "Source", framework: "Framework", date: "Date", tool: "Tool", summary: "Summary", findings: "Findings", none: "Nothing to flag", sev: "Severity", finding: "Finding", detail: "Detail", fix: "Fix", counts: "{h} high, {m} medium, {l} low", named: "controls named on {p}% of elements, {cc} of {ct} components and {fc} of {ft} flows", sensitive: "sensitive flows with a named control: {c} of {t}", coverage: "Framework coverage", area: "Area", by: "By controls", missing: "not addressed", yes: "yes", no: "no", zones: "Zones", zone: "Zone", trust: "Trust", comps: "Components", controls: "Named controls and what they cover", control: "Control", flows: "Flows", meaning: "What this report means", meaningText: "Naming a control on an element records where it belongs in the design. It is not evidence that the control is implemented. Framework coverage says the blueprint names a control for every area a drawing can show. It is a design check, not a certification, and implementation is a matter for testing and independent assessment.", signoff: "Sign off", reviewer: "Reviewer", decision: "Decision", accept: "accepted", acceptCond: "accepted with conditions", reject: "rejected", notes: "Reviewer notes", zoneTrust: {}, severity: {} };
+    : { title: "Blueprint review report", source: "Source", framework: "Framework", date: "Date", tool: "Tool", summary: "Summary", findings: "Findings", none: "Nothing to flag", sev: "Severity", finding: "Finding", detail: "Detail", fix: "Fix", counts: "{h} high, {m} medium, {l} low", named: "Controls named on {p}% of the elements: {cc} of {ct} components and {fc} of {ft} flows", sensitive: "Sensitive flows with a named control: {c} of {t}", coverage: "Framework coverage", area: "Area", by: "By controls", missing: "not addressed", yes: "yes", no: "no", zones: "Zones", zone: "Zone", trust: "Trust", comps: "Components", controls: "Named controls and what they cover", control: "Control", flows: "Flows", meaning: "What this report means", meaningText: "Naming a control on an element records where it belongs in the design. It is not evidence that the control is implemented. Framework coverage is the share of the areas a drawing can show for which the blueprint names a control. It is a design check, not a certification, and implementation is a matter for testing and independent assessment.", signoff: "Sign off", reviewer: "Reviewer", decision: "Decision", accept: "accepted", acceptCond: "accepted with conditions", reject: "rejected", notes: "Reviewer notes", zoneTrust: {}, severity: {} };
   const { ir, counts, coverage } = built;
   const findings = ar ? built.findings.map((f) => findingAr(f, ir)) : built.findings;
   const esc = (v) => String(v == null ? "" : v).replace(/\|/g, "\\|");
@@ -318,6 +318,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
+  ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2",
   ".hisn": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8",
 };
 
@@ -326,7 +327,7 @@ function cmdServe(args) {
   const port = parseInt(argValue(args, "--port") || "8400", 10);
   const server = createServer(function (req, res) {
     let p = decodeURIComponent(req.url.split("?")[0]);
-    if (p === "/" || p === "") p = "/index.html";
+    if (p === "" || p.endsWith("/")) p += "index.html";
     const full = join(docs, p.replace(/^\/+/, ""));
     if (!full.startsWith(docs) || !existsSync(full) || !statSync(full).isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain" }); res.end("not found"); return;

@@ -1,25 +1,27 @@
 // Literal colors for each theme, used both as CSS variable values for the
 // interactive page and written as presentation attributes so a share image
-// renders in any tool. Trust levels and data classifications each have their own
-// color so the blueprint is readable at a glance.
+// renders in any tool. Trust is drawn as the weight of the wall around a zone, and
+// color is kept for the data that moves.
 
 const DARK = {
-  bg: "#0e1320", panel: "#161f31", line: "#26314a", text: "#e8edf6", dim: "#93a1ba", accent: "#4bd6c8",
-  compFill: "#1a2438", compStroke: "#3a4a6e", compText: "#eaf0f9",
-  flowText: "#9aa8c4", flowBg: "#111a2b",
-  trust: { untrusted: "#e5647d", dmz: "#e0913a", restricted: "#d4b83a", secure: "#46c07a", management: "#6f8dff" },
-  data: { public: "#8aa0c0", internal: "#6b7ea6", pii: "#e0b13a", chd: "#e5647d", secret: "#a78bff" },
-  change: { added: "#3fb950", removed: "#f0616d", changed: "#d29922", same: "#5c6a85" },
+  bg: "#1f1813", panel: "#2a211a", line: "#453829", text: "#f6ecdd", dim: "#bcab97", accent: "#f0a84f",
+  compFill: "#2c231c", compStroke: "#5d4d3f", compText: "#f6ecdd",
+  wall: "#cfb48d",
+  data: { public: "#7ccdb5", internal: "#abb5c0", pii: "#f2c063", chd: "#ff8f7f", secret: "#c6abff" },
+  change: { added: "#66d182", removed: "#ff887c", changed: "#f0b14f", same: "#8b7d6e" },
 };
 const LIGHT = {
-  bg: "#f5f7fb", panel: "#ffffff", line: "#dbe3ef", text: "#17203a", dim: "#586a8e", accent: "#12a594",
-  compFill: "#ffffff", compStroke: "#b7c4dc", compText: "#17203a",
-  flowText: "#586a8e", flowBg: "#ffffff",
-  trust: { untrusted: "#d6455f", dmz: "#c07a1a", restricted: "#a98d1a", secure: "#1a9e5f", management: "#3a5fe0" },
-  data: { public: "#6a7fa0", internal: "#7f90ad", pii: "#b1841a", chd: "#d6455f", secret: "#7c5cff" },
-  change: { added: "#1a7f37", removed: "#cf222e", changed: "#9a6700", same: "#8c9ab5" },
+  bg: "#f6f0e6", panel: "#fffcf7", line: "#ddd2c1", text: "#2a211b", dim: "#6a5c4f", accent: "#96480f",
+  compFill: "#fffdf9", compStroke: "#c8baa5", compText: "#2a211b",
+  wall: "#4d3b2f",
+  data: { public: "#2b7462", internal: "#59636f", pii: "#8f5a00", chd: "#b3261c", secret: "#673db2" },
+  change: { added: "#1a7a36", removed: "#bd271d", changed: "#8f5a00", same: "#8d8172" },
 };
 export function palette(theme) { return theme === "light" ? LIGHT : DARK; }
+
+// The more a zone is trusted, the thicker its wall, in pixels, and the deeper its ground.
+export const WALL = { untrusted: 1, dmz: 1.4, restricted: 2.4, secure: 3.8, management: 5.4 };
+export const GROUND = { untrusted: 0, dmz: 0.025, restricted: 0.045, secure: 0.07, management: 0.1 };
 
 export const TRUST_LABEL = {
   untrusted: "untrusted", dmz: "DMZ", restricted: "restricted", secure: "secure", management: "management",
@@ -27,5 +29,5 @@ export const TRUST_LABEL = {
 export const CHANGE_LABEL = { added: "added", removed: "removed", changed: "changed", same: "unchanged" };
 
 export const DATA_LABEL = {
-  public: "public", internal: "internal", pii: "PII", chd: "cardholder data", secret: "secret",
+  public: "public", internal: "internal", pii: "personal data", chd: "cardholder data", secret: "secret",
 };

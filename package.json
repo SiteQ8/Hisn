@@ -1,7 +1,7 @@
 {
   "name": "hisn",
-  "version": "0.7.0",
-  "description": "Security and compliance blueprints as code. Draw a trust zoned reference architecture, review it for control gaps and framework coverage, and diff two revisions to catch a change that weakens the design. Eleven frameworks, or bring your own control set. Zero dependencies.",
+  "version": "0.8.0",
+  "description": "Draws a security architecture from text, reviews it for missing controls and framework coverage, and compares two revisions to show what a change weakened. Eleven frameworks, or your own control set. No dependencies.",
   "type": "module",
   "bin": {
     "hisn": "bin/hisn.mjs"
@@ -31,7 +31,7 @@
     "blueprint",
     "zero-dependency"
   ],
-  "author": "SiteQ8",
+  "author": "Ali AlEnezi (https://3li.info)",
   "license": "MIT",
   "homepage": "https://siteq8.github.io/Hisn/",
   "repository": {
@@ -41,6 +41,8 @@
   "files": [
     "bin/",
     "docs/app/",
+    "docs/about/",
+    "docs/index.html",
     "examples/",
     "README.md",
     "LICENSE",

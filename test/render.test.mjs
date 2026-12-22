@@ -31,7 +31,7 @@ test("labels are escaped", () => {
 
 test("legend and title render", () => {
   const { svg } = build(src);
-  assert.match(svg, />TRUST</);
-  assert.match(svg, />DATA</);
+  assert.match(svg, />Trust</);
+  assert.match(svg, />Data</);
   assert.match(svg, />Env</);
 });

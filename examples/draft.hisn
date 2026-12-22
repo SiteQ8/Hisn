@@ -1,0 +1,13 @@
+title Draft under review
+framework pci
+
+zone internet "Internet" trust=untrusted
+zone dmz "DMZ" trust=dmz
+zone cde "Cardholder data" trust=secure
+
+component shopper "Shopper" zone=internet type=user
+component checkout "Checkout app" zone=dmz type=app controls="Req 6.2"
+component cards "Card store" zone=cde type=db
+
+flow shopper -> checkout "pays" data=chd
+flow checkout -> cards "store card" data=chd controls="Req 3.5"

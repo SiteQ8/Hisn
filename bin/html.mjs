@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { palette } from "../docs/app/theme.mjs";
+import { templateLabels } from "../docs/app/templates.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = join(HERE, "..", "docs", "app");
@@ -21,20 +22,20 @@ export function toHTML(model, svg, options) {
   const P = palette(light ? "light" : "dark");
   const title = model.title || options.title || "Security blueprint";
   const name = slug(title);
-  const framework = model.framework || "";
+  const framework = templateLabels[model.framework] || model.framework || "";
   const review = options.review || { findings: [], counts: { high: 0, medium: 0, low: 0 }, coverage: { named: 0 } };
 
   const toolbar = `
     <div class="hn-toolbar">
       <span class="hn-name">${esc(title)}</span>
-      <button class="hn-btn" id="hn-zout" title="Zoom out (-)">&#8722;</button>
-      <button class="hn-btn" id="hn-zin" title="Zoom in (+)">&#43;</button>
-      <button class="hn-btn" id="hn-zreset" title="Reset view (0)">Reset</button>
-      <button class="hn-btn" id="hn-svg" title="Export SVG">SVG</button>
-      <button class="hn-btn" id="hn-png" title="Export PNG">PNG</button>
-      <button class="hn-btn" id="hn-card" title="Export a 1200 by 630 share image">Card</button>
+      <span class="hn-hint">${options.diff ? "Green was added, amber changed, red and dashed was removed" : "Click a component to follow its data"}</span>
       <span class="hn-spacer"></span>
-      <span class="hn-hint">${options.diff ? "green is added, amber is changed, red dashed is removed" : "click a component to trace its data flows"}</span>
+      <button class="hn-btn" id="hn-zout" title="Zoom out (-)" aria-label="Zoom out">&#8722;</button>
+      <button class="hn-btn" id="hn-zin" title="Zoom in (+)" aria-label="Zoom in">&#43;</button>
+      <button class="hn-btn" id="hn-zreset" title="Whole drawing (0)">Reset</button>
+      <button class="hn-btn" id="hn-svg">Save SVG</button>
+      <button class="hn-btn" id="hn-png">Save PNG</button>
+      <button class="hn-btn" id="hn-card" title="A picture of 1200 by 630 for a link or a post">Save card</button>
     </div>`;
 
   const panel = `<div class="hn-review" id="hn-review" data-open="0"></div>`;
@@ -48,12 +49,12 @@ export function toHTML(model, svg, options) {
 <meta name="generator" content="Hisn">
 <style>
 html,body{margin:0;height:100%}
-body{background:var(--hn-bg);color:var(--hn-text);font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:12px}
+body{box-sizing:border-box;padding:16px 24px;background:var(--hn-bg);color:var(--hn-text);font:14px/1.5 var(--hn-sans)}
 ${css}
 </style>
 </head>
-<body>
-<div id="hn-root" class="hn-app${light ? " hn-light" : ""}">
+<body${light ? ' class="hn-light"' : ""}>
+<div id="hn-root" class="hn-app">
 ${toolbar}
 <div class="hn-stage">${svg}</div>
 ${panel}
@@ -84,15 +85,16 @@ ${panel}
 export function toCard(model, svg, options) {
   options = options || {};
   const P = palette(options.theme === "light" ? "light" : "dark");
-  const W = 1200, H = 630, PAD = 56, FONT = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+  const W = 1200, H = 630, PAD = 56, FONT = "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
   const title = model.title || options.title || "Security blueprint";
-  const sub = ((model.framework ? model.framework.toUpperCase() + " " : "") + "REFERENCE ARCHITECTURE");
+  const framework = templateLabels[model.framework] || model.framework;
+  const sub = framework ? framework + " reference architecture" : "Reference architecture";
   const dw = model.width, dh = model.height;
   const areaX = PAD, areaY = 132, areaW = W - 2 * PAD, areaH = H - areaY - 60;
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">
 <rect width="${W}" height="${H}" fill="${P.bg}"/>
-<text x="${PAD}" y="54" fill="${P.dim}" font-size="14" letter-spacing="2">${esc(sub)}</text>
+<text x="${PAD}" y="54" fill="${P.dim}" font-size="17">${esc(sub)}</text>
 <text x="${PAD}" y="92" fill="${P.text}" font-size="32" font-weight="700">${esc(title)}</text>
 <line x1="${PAD}" y1="108" x2="${W - PAD}" y2="108" stroke="${P.line}" stroke-width="1"/>
 <svg x="${areaX}" y="${areaY}" width="${areaW}" height="${areaH}" viewBox="0 0 ${dw} ${dh}" preserveAspectRatio="xMidYMid meet">${inner}</svg>

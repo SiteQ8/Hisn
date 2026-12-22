@@ -27,3 +27,15 @@ test("report speaks arabic with --lang ar", () => {
   const md = run(["report", src, "--lang", "ar"]);
   assert.ok(md.includes("# تقرير مراجعة المخطط: اختبار") && md.includes("## الاعتماد") && md.includes("غير موثوق"), "arabic headings and trust names");
 });
+
+test("the arabic report says every finding in arabic", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hisn-"));
+  const src = join(dir, "t.hisn");
+  writeFileSync(src, 'title t\nzone a "عام" trust=untrusted\nzone b "آمن" trust=secure\ncomponent u "المتجر" zone=a type=app\ncomponent d "المخزن" zone=b type=db\ncomponent l "وحيد" zone=b type=app\ncomponent o "خارج" type=app\n' +
+    'flow u -> d "x" data=chd\nflow u -> l2 "y" data=pii\nflow d -> u "z" data=secret\nflow l2 -> o "w"\nflow d -> u "v"\n');
+  const md = run(["report", src, "--lang", "ar"]);
+  const part = md.slice(md.indexOf("## الملاحظات"), md.indexOf("## المناطق"));
+  assert.ok(part.split("\n").length > 9, "several findings");
+  assert.ok(!/[a-z]{4,}/i.test(part), part.match(/[a-z]{4,}/i));
+  assert.ok(!/undefined/.test(md));
+});

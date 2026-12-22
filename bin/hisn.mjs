@@ -9,15 +9,16 @@ import { createServer } from "node:http";
 
 import { build, buildDiff, validate, templates, templateNames, templateLabels, matrixMarkdown, matrixCSV, matrix, catalogs, catalogNames, readCatalog } from "../docs/app/engine.mjs";
 import { toHTML, toCard } from "./html.mjs";
+import { AR, findingAr } from "./report-ar.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 
 function usage() {
   process.stdout.write(
 `Hisn ${VERSION}
-Diagram as code for security and compliance reference architectures.
+Draws a security architecture from text, then reviews it.
 
 Usage:
   hisn render <source> [-o out.html] [--theme dark|light]   build a blueprint
@@ -254,9 +255,10 @@ function cmdReport(args) {
   try { built = build(text, "dark", catalog ? { catalog } : undefined); }
   catch (e) { console.error("hisn: could not read the source: " + e.message); return 2; }
   const ar = argValue(args, "--lang") === "ar";
-  const T = ar ? { title: "تقرير مراجعة المخطط", source: "الملف", framework: "الإطار", date: "التاريخ", tool: "الأداة", summary: "الخلاصة", findings: "الملاحظات", none: "لا ملاحظات", sev: "الدرجة", finding: "الملاحظة", detail: "التفصيل", fix: "المعالجة", counts: "{h} عالية، {m} متوسطة، {l} منخفضة", named: "الضوابط مسمّاة على {p}% من العناصر، {cc} من {ct} مكوّنًا و{fc} من {ft} تدفقًا", sensitive: "التدفقات الحسّاسة التي لها ضابط مسمّى: {c} من {t}", coverage: "تغطية الإطار", area: "المجال", by: "بالضوابط", missing: "غير مغطى", yes: "نعم", no: "لا", zones: "المناطق", zone: "المنطقة", trust: "مستوى الثقة", comps: "المكوّنات", controls: "الضوابط المسمّاة وما تغطيه", control: "الضابط", flows: "التدفقات", meaning: "ماذا يعني هذا التقرير", meaningText: "تسمية ضابط على عنصر تسجّل أين ينتمي في التصميم، وليست دليلًا على أنه منفّذ. تغطية الإطار تقول إن المخطط سمّى ضابطًا لكل مجال يستطيع الرسم إظهاره، وهي فحص للتصميم لا شهادة، والتنفيذ شأن الاختبار والتقييم المستقل.", signoff: "الاعتماد", reviewer: "المراجع", decision: "القرار", accept: "مقبول", acceptCond: "مقبول بشروط", reject: "مرفوض", notes: "ملاحظات المراجع", zoneTrust: { untrusted: "غير موثوق", dmz: "منطقة عازلة", restricted: "مقيّد", secure: "آمن", management: "إدارة" } }
-    : { title: "Blueprint review report", source: "Source", framework: "Framework", date: "Date", tool: "Tool", summary: "Summary", findings: "Findings", none: "Nothing to flag", sev: "Severity", finding: "Finding", detail: "Detail", fix: "Fix", counts: "{h} high, {m} medium, {l} low", named: "controls named on {p}% of elements, {cc} of {ct} components and {fc} of {ft} flows", sensitive: "sensitive flows with a named control: {c} of {t}", coverage: "Framework coverage", area: "Area", by: "By controls", missing: "not addressed", yes: "yes", no: "no", zones: "Zones", zone: "Zone", trust: "Trust", comps: "Components", controls: "Named controls and what they cover", control: "Control", flows: "Flows", meaning: "What this report means", meaningText: "Naming a control on an element records where it belongs in the design. It is not evidence that the control is implemented. Framework coverage says the blueprint names a control for every area a drawing can show. It is a design check, not a certification, and implementation is a matter for testing and independent assessment.", signoff: "Sign off", reviewer: "Reviewer", decision: "Decision", accept: "accepted", acceptCond: "accepted with conditions", reject: "rejected", notes: "Reviewer notes", zoneTrust: {} };
-  const { ir, findings, counts, coverage } = built;
+  const T = ar ? AR
+    : { title: "Blueprint review report", source: "Source", framework: "Framework", date: "Date", tool: "Tool", summary: "Summary", findings: "Findings", none: "Nothing to flag", sev: "Severity", finding: "Finding", detail: "Detail", fix: "Fix", counts: "{h} high, {m} medium, {l} low", named: "controls named on {p}% of elements, {cc} of {ct} components and {fc} of {ft} flows", sensitive: "sensitive flows with a named control: {c} of {t}", coverage: "Framework coverage", area: "Area", by: "By controls", missing: "not addressed", yes: "yes", no: "no", zones: "Zones", zone: "Zone", trust: "Trust", comps: "Components", controls: "Named controls and what they cover", control: "Control", flows: "Flows", meaning: "What this report means", meaningText: "Naming a control on an element records where it belongs in the design. It is not evidence that the control is implemented. Framework coverage says the blueprint names a control for every area a drawing can show. It is a design check, not a certification, and implementation is a matter for testing and independent assessment.", signoff: "Sign off", reviewer: "Reviewer", decision: "Decision", accept: "accepted", acceptCond: "accepted with conditions", reject: "rejected", notes: "Reviewer notes", zoneTrust: {}, severity: {} };
+  const { ir, counts, coverage } = built;
+  const findings = ar ? built.findings.map((f) => findingAr(f, ir)) : built.findings;
   const esc = (v) => String(v == null ? "" : v).replace(/\|/g, "\\|");
   const out = [];
   out.push("# " + T.title + ": " + (ir.title || basename(args[0])), "");
@@ -270,7 +272,7 @@ function cmdReport(args) {
   if (!findings.length) out.push(T.none, "");
   else {
     out.push("| " + T.sev + " | " + T.finding + " | " + T.detail + " | " + T.fix + " |", "| --- | --- | --- | --- |");
-    for (const f of findings) out.push("| " + f.severity + " | " + esc(f.title) + " | " + esc(f.detail) + " | " + esc(f.fix) + " |");
+    for (const f of findings) out.push("| " + (T.severity[f.severity] || f.severity) + " | " + esc(f.title) + " | " + esc(f.detail) + " | " + esc(f.fix) + " |");
     out.push("");
   }
   if (coverage.framework) {

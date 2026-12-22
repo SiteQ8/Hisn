@@ -115,7 +115,7 @@ test("buildDiff draws the union with change status attributes", () => {
     'component log "Logs" zone=s type=siem controls="A 3"\ncomponent x "New" zone=s type=app controls="A 4"') + '\nflow x -> d "new path" data=internal controls="A 4"';
   const r = buildDiff(base, after);
   assert.match(r.svg, /data-status="added"/);
-  assert.match(r.svg, /CHANGE/);
+  assert.match(r.svg, />Change</);
   assert.ok(r.model.components.find((c) => c.id === "x"));
 });
 

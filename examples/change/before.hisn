@@ -1,0 +1,22 @@
+title Card payments
+framework pci
+
+zone internet "Internet" trust=untrusted
+zone dmz "DMZ" trust=dmz
+zone corp "Corporate network" trust=restricted
+zone cde "Cardholder data" trust=secure
+
+component shopper "Shopper" zone=internet type=user
+component waf "Web application firewall" zone=dmz type=waf controls="Req 6.4"
+component reports "Finance reports" zone=corp type=app controls="Req 7.2"
+component fw "Segmentation firewall" zone=cde type=firewall controls="Req 1.4"
+component checkout "Checkout" zone=cde type=app controls="Req 6.2"
+component vault "Card vault" zone=cde type=db controls="Req 3.4, 3.5"
+component siem "Logging and monitoring" zone=cde type=siem controls="Req 10.2"
+
+flow shopper -> waf "HTTPS" data=chd controls="Req 4.2"
+flow waf -> fw "into the CDE" data=chd controls="Req 1.4"
+flow fw -> checkout "pays" data=chd controls="Req 4.2"
+flow checkout -> vault "store card" data=chd controls="Req 3.5"
+flow checkout -> siem "audit log" data=internal controls="Req 10.2"
+flow checkout -> reports "daily totals" data=internal controls="Req 7.2"

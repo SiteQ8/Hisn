@@ -12,7 +12,7 @@
     const svg = root.querySelector(".hn-svg");
     const vp = root.querySelector(".hn-viewport");
     if (!svg || !vp) return null;
-    const bg = opts.bg || "#0e1320";
+    const bg = opts.bg || "#1f1813";
 
     const state = { x: 0, y: 0, k: 1 };
     function apply() { vp.setAttribute("transform", "translate(" + state.x + "," + state.y + ") scale(" + state.k + ")"); }
@@ -27,7 +27,9 @@
     global.addEventListener("mousemove", onMove);
     global.addEventListener("mouseup", onUp);
 
+    // on a page that scrolls, the wheel zooms only with Ctrl or a pinch
     svg.addEventListener("wheel", function (e) {
+      if (opts.wheel === "ctrl" && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const rect = svg.getBoundingClientRect();
       const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -59,12 +61,12 @@
       clearFocus();
       focused = id;
       const hot = new Set([id]);
-      svg.querySelectorAll(".hn-flow").forEach(function (el) {
+      svg.querySelectorAll(".hn-flow, .hn-flow-words").forEach(function (el) {
         const f = el.getAttribute("data-from"), t = el.getAttribute("data-to");
         if (f === id || t === id) { hot.add(f); hot.add(t); }
       });
       svg.classList.add("hn-focusing");
-      svg.querySelectorAll(".hn-flow").forEach(function (el) {
+      svg.querySelectorAll(".hn-flow, .hn-flow-words").forEach(function (el) {
         const f = el.getAttribute("data-from"), t = el.getAttribute("data-to");
         if (f === id || t === id) el.classList.add("hn-hot");
       });
@@ -80,8 +82,7 @@
       focused = "\u0000set";
       svg.classList.add("hn-focusing");
       (flowIds || []).forEach(function (id) {
-        const el = svg.querySelector('.hn-flow[data-flow="' + id + '"]');
-        if (el) el.classList.add("hn-hot");
+        svg.querySelectorAll('[data-flow="' + id + '"]').forEach(function (el) { el.classList.add("hn-hot"); });
       });
       (compIds || []).forEach(function (id) {
         const el = svg.querySelector('.hn-comp[data-comp="' + id + '"]');
@@ -147,23 +148,23 @@
       });
     }
     function exportCard() {
-      const W = 1200, H = 630, PAD = 56, FONT = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+      const W = 1200, H = 630, PAD = 56, FONT = "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
       const title = opts.title || "Blueprint";
-      const sub = (opts.framework ? opts.framework.toUpperCase() + " " : "") + "REFERENCE ARCHITECTURE";
+      const sub = opts.framework ? opts.framework + " reference architecture" : "Reference architecture";
       raster(2, function (img, o) {
         const c = document.createElement("canvas");
         c.width = W * 2; c.height = H * 2;
         const ctx = c.getContext("2d"); ctx.scale(2, 2);
         ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        ctx.textAlign = "left"; ctx.fillStyle = opts.dim || "#93a1ba"; ctx.font = "600 14px " + FONT;
+        ctx.textAlign = "left"; ctx.fillStyle = opts.dim || "#bcab97"; ctx.font = "400 17px " + FONT;
         ctx.fillText(sub, PAD, 54);
-        ctx.fillStyle = opts.text || "#e8edf6"; ctx.font = "700 32px " + FONT; ctx.fillText(title, PAD, 92);
-        ctx.strokeStyle = opts.line || "#26314a"; ctx.beginPath(); ctx.moveTo(PAD, 108); ctx.lineTo(W - PAD, 108); ctx.stroke();
+        ctx.fillStyle = opts.text || "#f6ecdd"; ctx.font = "700 32px " + FONT; ctx.fillText(title, PAD, 92);
+        ctx.strokeStyle = opts.line || "#453829"; ctx.beginPath(); ctx.moveTo(PAD, 108); ctx.lineTo(W - PAD, 108); ctx.stroke();
         const areaX = PAD, areaY = 132, areaW = W - 2 * PAD, areaH = H - areaY - 60;
         const scale = Math.min(areaW / o.w, areaH / o.h);
         const dw = o.w * scale, dh = o.h * scale;
         ctx.drawImage(img, areaX + (areaW - dw) / 2, areaY + (areaH - dh) / 2, dw, dh);
-        ctx.fillStyle = opts.accent || "#4bd6c8"; ctx.font = "600 19px " + FONT; ctx.textAlign = "right";
+        ctx.fillStyle = opts.accent || "#f0a84f"; ctx.font = "600 19px " + FONT; ctx.textAlign = "right";
         ctx.fillText("Hisn", W - PAD, H - 30);
         c.toBlob(function (b) { download((opts.name || "hisn") + "-card.png", b); });
       });

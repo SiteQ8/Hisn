@@ -66,7 +66,7 @@ export function unionIR(before, after) {
   });
   for (const f of before.flows) if (!flowsA[flowKey(f)]) flows.push({ ...f, status: "removed" });
 
-  return { title: after.title || before.title, framework: after.framework || before.framework, zones, components, flows };
+  return { title: after.title || before.title, framework: after.framework || before.framework, direction: after.direction, zones, components, flows };
 }
 
 export function diffBlueprints(before, after) {

@@ -13,28 +13,22 @@
     if (counts.high) bits.push(counts.high + " high");
     if (counts.medium) bits.push(counts.medium + " medium");
     if (counts.low) bits.push(counts.low + " low");
-    const found = bits.length ? bits.join(", ") : "nothing to flag";
-    let out = found + "  |  controls named on " + coverage.named + "% of elements";
-    if (coverage.framework) out += "  |  " + coverage.framework.label + " " + coverage.framework.percent + "%";
-    return out;
+    const found = bits.length ? bits.join(", ") : "Nothing to flag";
+    const fc = coverage.framework;
+    return found + ". Controls are named on " + coverage.named + "% of the elements" +
+      (fc ? " and in " + fc.addressed.length + " of the " + fc.expected + " " + fc.label + " areas." : ".");
   }
 
   // the framework checklist, shown under the findings
   function coverageBlock(coverage) {
     const fc = coverage && coverage.framework;
     if (!fc) return "";
-    let html = '<div class="hn-cover"><div class="hn-cover-h">' + esc(fc.label) +
-      ": " + fc.addressed.length + " of " + fc.expected + " areas addressed</div>";
-    for (const a of fc.addressed) {
-      html += '<div class="hn-cover-row"><span class="hn-tick hn-yes"></span><span class="hn-cid">' +
-        esc(a.id) + '</span><span class="hn-ct">' + esc(a.title) + "</span></div>";
-    }
-    for (const m of fc.missing) {
-      html += '<div class="hn-cover-row"><span class="hn-tick hn-no"></span><span class="hn-cid">' +
-        esc(m.id) + '</span><span class="hn-ct">' + esc(m.title) + "</span></div>";
-    }
-    html += "</div>";
-    return html;
+    const row = function (x, state, cls) {
+      return "<tr" + cls + "><th scope=\"row\">" + esc(x.id) + "</th><td>" + esc(x.title) + "</td><td>" + state + "</td></tr>";
+    };
+    return '<table class="hn-cover"><caption>What a drawing can show of ' + esc(fc.label) + "</caption>" +
+      fc.missing.map(function (m) { return row(m, "missing", ' class="hn-no"'); }).join("") +
+      fc.addressed.map(function (a) { return row(a, "named", ""); }).join("") + "</table>";
   }
 
   // container: the element to fill. review: { findings, counts, coverage }.
@@ -49,18 +43,17 @@
       '<div class="hn-review-head" role="button" tabindex="0">' +
       '<span class="hn-review-title">Review</span>' +
       '<span class="hn-review-sum">' + esc(summary(counts, coverage)) + "</span>" +
-      '<span style="flex:1"></span>' +
-      '<span class="hn-pill">' + (open ? "hide" : "show") + "</span>" +
+      '<span class="hn-fold">' + (open ? "Hide" : "Show") + "</span>" +
       "</div>";
 
     if (!f.length) {
-      html += '<div class="hn-review-list"><div class="hn-clean">No gaps found by the rules Hisn checks. That means the blueprint names a control everywhere these rules look, not that any control is implemented.</div>' + coverageBlock(coverage) + "</div>";
+      html += '<div class="hn-review-list"><p class="hn-clean">Every place the rules look at names a control. That is about the drawing: it does not say the control is in place.</p>' + coverageBlock(coverage) + "</div>";
     } else {
       html += '<div class="hn-review-list">';
       for (const item of f) {
         html +=
           '<div class="hn-finding" data-finding="' + esc(item.id) + '">' +
-          '<span class="hn-sev hn-sev-' + esc(item.severity) + '"></span>' +
+          '<span class="hn-sev hn-sev-' + esc(item.severity) + '">' + esc(item.severity.charAt(0).toUpperCase() + item.severity.slice(1)) + "</span>" +
           '<div class="hn-finding-body">' +
           '<div class="hn-finding-t">' + esc(item.title) + "</div>" +
           '<div class="hn-finding-d">' + esc(item.detail) + "</div>" +
@@ -76,8 +69,8 @@
     const toggle = function () {
       const isOpen = container.getAttribute("data-open") === "1";
       container.setAttribute("data-open", isOpen ? "0" : "1");
-      const pill = container.querySelector(".hn-pill");
-      if (pill) pill.textContent = isOpen ? "show" : "hide";
+      const fold = container.querySelector(".hn-fold");
+      if (fold) fold.textContent = isOpen ? "Show" : "Hide";
     };
     head.addEventListener("click", toggle);
     head.addEventListener("keydown", function (e) {

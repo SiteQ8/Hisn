@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0
+
+- The drawing is laid out again. A flow no longer passes behind a component or
+  through a zone it does not enter: it goes straight to the next zone, round the
+  others, or along the wall inside its own. Names are wrapped where they used to be
+  cut, and no label lies on another.
+- Trust is drawn as the thickness of the wall around a zone, and a crossing is an
+  opening in it. Color is kept for the data.
+- The Arabic report gives its findings in Arabic too.
+- `serve` works when Hisn is run through npx.
+- A diff of a right to left blueprint is drawn right to left.
+- New examples: `draft.hisn`, and the two revisions in `change/` that the README
+  compares.
+- 113 tests.
+
 ## 0.7.0
 
 - `hisn report`: a markdown review report a reviewer can sign, with the summary, findings and fixes, framework coverage by area, zones, the control matrix, a note on what coverage means, and a sign off block, in English or Arabic with `--lang ar`.

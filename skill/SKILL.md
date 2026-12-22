@@ -78,7 +78,7 @@ double quotes. An id is a short word with no spaces.
 - `framework <name>` records the framework.
 - `zone <id> "Label" trust=<level>` declares a trust zone. Levels from least to
   most trusted: `untrusted`, `dmz`, `restricted`, `secure`, `management`. Zones
-  are drawn as bands in that order, so the picture reads as defence in depth. Two
+  are drawn in that order, with a thicker wall as trust rises. Two
   zones may share a level when they are peers.
 - `component <id> "Label" [zone=<id>] [type=<type>] [controls="a, b"]` places a
   component. Types: user, internet, firewall, waf, gateway, proxy, lb, server,

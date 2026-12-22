@@ -1,143 +1,127 @@
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="Hisn">
+  </picture>
+</p>
+<!-- /logo -->
+
 # Hisn
 
-Security and compliance reference architectures as code. You write a short text
-description of a system as trust zones, the components inside them, and the data
-that flows between them. Hisn draws the blueprint and then reviews it: zones
-ordered by trust, components typed and glyphed, flows colored by data
-classification, boundary crossings marked, controls printed where they belong, and
-a report of the gaps it can see.
+Hisn draws a security architecture from a short text and then reviews it. You name
+the zones, the components in them and the data that moves between them. Hisn draws
+the walls, the crossings and the controls, and lists every place that names no
+control. The result is one HTML file that opens anywhere, with no server and
+nothing to install.
 
-The output is one self contained interactive HTML file. No dependencies, no
-server, no build step.
+**Open it in the browser: https://siteq8.github.io/Hisn/**
 
-**Try it in your browser: https://siteq8.github.io/Hisn/**
+![The cardholder data environment of PCI DSS, drawn by Hisn](docs/pci.png)
 
-![A PCI DSS cardholder data environment drawn by Hisn](docs/pci.png)
+How to read a drawing:
 
-## Eleven frameworks, ready to start from
+- Zones stand from the least trusted to the most trusted, and the wall gets thicker
+  as trust rises.
+- The color of a flow is the class of the data it carries.
+- An opening in a wall is where a flow crosses it. A flow goes round the zones it
+  does not enter.
+- **A dashed flow names no control.**
 
-| | |
+## Blueprints to start from
+
+| Name | Blueprint |
 | --- | --- |
-| `pci` | PCI DSS cardholder data environment, with requirement references |
-| `swift` | SWIFT customer security programme secure zone, with CSCF references |
-| `zerotrust` | Zero trust architecture, the NIST logical model |
-| `hipaa` | HIPAA security rule ePHI environment |
-| `gdpr` | GDPR personal data processing, with article references |
-| `soc2` | SOC 2 production environment, with trust services criteria |
-| `iso27001` | ISO 27001 information security zones, with Annex A references |
-| `iec62443` | IEC 62443 zones and conduits for industrial control systems |
-| `nca` | NCA essential cybersecurity controls, with ECC subdomain references |
-| `nis2` | NIS2 essential entity systems, with Article 21 and 23 references |
-| `cis` | CIS Controls enterprise environment |
+| `pci` | [PCI DSS cardholder data environment](docs/pci.png), with requirement references |
+| `swift` | [SWIFT customer security programme secure zone](docs/swift.png), with CSCF references |
+| `zerotrust` | [Zero trust architecture](docs/zerotrust.png), the NIST logical model |
+| `hipaa` | [HIPAA security rule ePHI environment](docs/hipaa.png) |
+| `gdpr` | [GDPR personal data processing](docs/gdpr.png), with article references |
+| `soc2` | [SOC 2 production environment](docs/soc2.png), with trust services criteria |
+| `iso27001` | [ISO 27001 information security zones](docs/iso27001.png), with Annex A references |
+| `iec62443` | [IEC 62443 zones and conduits](docs/iec62443.png) for industrial control systems |
+| `nca` | [NCA essential cybersecurity controls](docs/nca.png), with ECC subdomain references |
+| `nis2` | [NIS2 essential entity systems](docs/nis2.png), with Article 21 and 23 references |
+| `cis` | [CIS Controls enterprise environment](docs/cis.png) |
 
 ```
 npx github:SiteQ8/Hisn template pci > cde.hisn
 npx github:SiteQ8/Hisn render cde.hisn -o cde.html
 ```
 
-Each one is written to pass its own review and to address its whole control
-catalog, so it doubles as a worked example of a clean design.
+Each blueprint passes its own review and names every area of its framework's
+catalog, so it is also an example of a finished design.
 
-## Right to left
+## The review
 
-Add `direction RL` to a blueprint that reads right to left, which suits Arabic, Hebrew, and Persian labels: the least trusted zone sits on the right and the most trusted on the left, flows and labels mirror with it, and the review is unchanged.
-
-## It reviews the blueprint, not just draws it
-
-A blueprint states an intended architecture, so the intent can be checked. Run
-`hisn check` and it reports what the drawing is missing:
+`hisn check` reports what the drawing leaves out. This is its answer for
+[examples/draft.hisn](examples/draft.hisn):
 
 ```
-$ hisn check draft.hisn
+$ hisn check examples/draft.hisn
 
-Draft under review
+Draft under review  (pci)
 
   high   Sensitive data moves with no named control
-         The flow from Shopper to Checkout app carries cardholder data and names no control.
-         fix: Name the control that protects this path, such as the encryption in
-         transit or key management requirement your framework uses.
+          The flow from Shopper to Checkout app carries cardholder data and names no control.
+          fix: Name the control that protects this path, such as the encryption in transit
+          or key management requirement your framework uses.
 
   high   A flow skips a trust tier
-         Checkout app reaches Card store directly, crossing more than one trust level
-         in a single step.
-         fix: Route it through the tier in between, such as a gateway, proxy, or jump
-         host, so the crossing has somewhere to be inspected.
+          Checkout app reaches Card store directly, crossing more than one trust level in
+          a single step.
+          fix: Route it through the tier in between, such as a gateway, proxy, or jump host,
+          so the crossing has somewhere to be inspected.
 
-  2 high, 2 medium, 1 low
-  controls named on 20% of elements: 1 of 3 components, 1 of 2 flows
+  ...
+
+  3 high, 1 medium, 0 low
+  controls named on 40% of elements: 1 of 3 components, 1 of 2 flows
   sensitive flows with a named control: 1 of 2
 ```
 
-What it looks for:
+![The draft, with the flow that names no control drawn dashed](docs/review.png)
 
-- Cardholder data or secret material moving with no named control, and personal
+It looks for:
+
+- Cardholder data or secret material that moves with no named control, and personal
   data at a lower severity.
 - A flow that crosses more than one trust level in one step. Reaching a gateway,
-  firewall, proxy, or load balancer does not count, because that is the controlled
-  path, and a person operating a device does not count either.
+  firewall, proxy or load balancer does not count, because that is the controlled
+  path. A person using a device does not count either.
 - A boundary crossing that names no control.
-- A data store holding sensitive data that names no control of its own.
-- Sensitive data with nothing logging or monitoring anywhere in the picture.
+- A data store that holds sensitive data and names no control of its own.
+- Sensitive data with nothing that logs or monitors anywhere in the picture.
 - Secret material with no key management shown.
 - A component in no zone, or a component nothing connects to.
 
-`--strict` exits non zero when a high finding is present, so a blueprint can gate
-a pipeline the same way a linter does. `--json` gives you the findings to work with.
+`--strict` exits with an error when a high finding is present, so a blueprint can
+hold a pipeline the way a linter does. `--json` prints the findings as data.
 
-The gaps are visible in the drawing too: **a flow that names no control is drawn
-dashed**, and that convention survives export.
+### What each framework expects
 
-![A draft with an uncontrolled flow drawn dashed](docs/review.png)
-
-## It knows what each framework expects
-
-Naming controls is only half the question. The other half is whether the design
-speaks to the areas the framework cares about at all. Hisn carries a catalog per
-framework and reports the areas a blueprint never mentions:
+Hisn carries a list of areas for each framework and says which of them the drawing
+never mentions. For the same draft:
 
 ```
-$ hisn check cde.hisn
-
-  PCI DSS coverage: 78% (7 of 9 areas addressed)
-    yes  Req 1         Network security controls between trusted and untrusted networks
+  PCI DSS coverage: 22% (2 of 9 areas addressed)
     yes  Req 3         Protection of stored account data
-    yes  Req 4         Strong cryptography for account data in transit
-    ...
+    yes  Req 6         Secure systems and protection of public facing applications
+    no   Req 1         Network security controls between trusted and untrusted networks
     no   Req 2         Secure configuration of system components
-    no   Req 11        Detection of intrusions and unexpected changes
+    ...
 ```
 
-The catalogs are deliberately coarse. They name the requirement family rather than
-a sub numbered control, because sub numbers move between versions of a framework
-and the useful signal from a drawing is not whether you wrote 3.4 or 3.5, it is
-whether the design says anything about protecting stored data. A control addresses
-an entry when it starts with it, so `Req 3.4` addresses `Req 3`.
+The lists name the family of a requirement and not its sub numbers. Sub numbers move
+between versions of a framework, and what matters in a drawing is whether it says
+anything about protecting stored data, not whether it says 3.4 or 3.5. A control
+answers for an area when it starts with it, so `Req 3.4` answers for `Req 3`.
+`hisn controls pci` prints the list of a framework.
 
-See what a framework expects with `hisn controls pci`. All eleven reference
-blueprints address their whole catalog and pass structural review, so each one
-doubles as a worked example of both.
+### Your own controls
 
-## Control coverage
-
-`hisn matrix` turns the blueprint into a table of what each named control covers,
-
-`hisn report blueprint.hisn -o review.md` writes a review report a person can sign: the summary, every finding with its fix, framework coverage area by area, the zones and their components, the named controls and what they cover, a plain note on what coverage does and does not mean, and a sign off block. `--lang ar` writes it in Arabic.
-as markdown or CSV:
-
-```
-$ hisn matrix cde.hisn
-
-| Control | Components | Flows |
-| --- | --- | --- |
-| Req 1.3 | Segmentation firewall | web to fw |
-| Req 3.4 | Cardholder data store | fw to app, app to vault |
-| Req 3.5 | Key management HSM | app to hsm |
-```
-
-### Your own control set
-
-If your framework is not built in, or your organisation has its own baseline,
-declare it in a JSON file and check against that instead:
+If your framework is not here, or you have a baseline of your own, put it in a JSON
+file and review against that:
 
 ```
 hisn check design.hisn --catalog internal-baseline.json
@@ -153,19 +137,35 @@ hisn check design.hisn --catalog internal-baseline.json
 }
 ```
 
-There is a starter at
-[examples/catalogs/internal-baseline.json](examples/catalogs/internal-baseline.json),
-and `hisn controls soc2 --json` prints a built in catalog in the same shape if you
-would rather begin from one of those.
+[examples/catalogs/internal-baseline.json](examples/catalogs/internal-baseline.json)
+is a start, and `hisn controls soc2 --json` prints a built in list in the same shape.
 
-## Change review
+### On paper
 
-An architecture changes in a pull request the same way code does, and the question
-is not only what moved but whether the change weakened the design. `hisn diff`
-answers both:
+`hisn matrix` lists what each named control covers, as markdown or CSV:
 
 ```
-$ hisn diff before.hisn after.hisn
+$ hisn matrix cde.hisn
+
+| Control | Components | Flows |
+| --- | --- | --- |
+| Req 1.3 | Segmentation firewall | web to fw |
+| Req 3.4 | Cardholder data store | fw to app, app to vault |
+| Req 3.5 | Key management HSM | app to hsm |
+```
+
+`hisn report cde.hisn -o review.md` writes the whole review as a report: a summary,
+each finding with its fix, the framework area by area, the zones and their
+components, what each control covers, and a place to sign. `--lang ar` writes it in
+Arabic.
+
+## Reviewing a change
+
+An architecture changes in a pull request the way code does. `hisn diff` says what
+moved, and whether the change made the design weaker:
+
+```
+$ hisn diff examples/change/before.hisn examples/change/after.hisn
 
   zones       0 added, 0 removed, 0 changed
   components  1 added, 0 removed, 1 changed
@@ -176,31 +176,27 @@ $ hisn diff before.hisn after.hisn
   high   New: Sensitive data moves with no named control
           The flow from Checkout to Analytics export carries cardholder data and names no control.
 
+  high   New: A store holds sensitive data and names no control
+          Analytics export takes part in a flow carrying sensitive data but names no control of its own.
+
   medium A component lost a control
           Card vault no longer names Req 3.4.
 
   review went from 0 high, 0 medium  to  2 high, 0 medium
 ```
 
-It reports a control removed, a zone made less trusted, a component moved
-somewhere less trusted, a flow carrying more sensitive data than before, a flow
-quietly marked less sensitive, and any review finding that did not exist in the
-earlier revision. Controls added and findings resolved come back as improvements.
+It reports a control removed, a zone made less trusted, a component moved somewhere
+less trusted, a flow that carries more sensitive data than before, a flow quietly
+marked less sensitive, and any finding the earlier revision did not have. Controls
+added and findings resolved are listed as improvements.
 
-Add `-o change.html` for the picture: added in green, changed in amber, removed in
-red dashed, over the union of both revisions.
+`-o change.html` draws it: added in green, changed in amber, removed in dashed red.
 
-![A blueprint change drawn as a diff](docs/diff.png)
+![A change drawn over both revisions](docs/diff.png)
 
-`--strict` exits non zero on a high regression, so a pull request that weakens the
-architecture fails the same way a broken test does.
-
-## Review blueprints in CI
-
-The ready workflow at [examples/ci/blueprint-review.yml](examples/ci/blueprint-review.yml)
-does both halves: it reviews every blueprint in the repository, and it compares
-each changed blueprint against the base branch so a pull request that weakens the
-design fails.
+[examples/ci/blueprint-review.yml](examples/ci/blueprint-review.yml) is a GitHub
+Actions workflow that reviews every blueprint in a repository and compares each
+changed one with the base branch:
 
 ```
 npx github:SiteQ8/Hisn check cde.hisn --strict
@@ -238,79 +234,107 @@ flow app -> siem "audit log" data=internal controls="Req 10.2"
 ```
 
 - `title <text>` names the blueprint.
-- `framework <name>` records the framework, and appears on the share card.
-- `zone <id> "Label" trust=<level>` declares a trust zone. Levels, least to most
-  trusted: untrusted, dmz, restricted, secure, management. Bands are drawn in that
-  order, so the picture reads as defence in depth. Peer zones may share a level.
+- `framework <name>` picks the list of areas the review uses.
+- `zone <id> "Label" trust=<level>` declares a zone. The levels, from the least
+  trusted to the most: untrusted, dmz, restricted, secure, management. Two zones may
+  share a level.
 - `component <id> "Label" [zone=<id>] [type=<type>] [controls="a, b"]` places a
-  component. Types: user, internet, firewall, waf, gateway, proxy, lb, server,
-  app, api, db, store, queue, hsm, ids, siem, cloud, service.
-- `flow <a> -> <b> ["label"] [data=<class>] [controls="a, b"]` draws a data flow.
-  Classes: public, internal, pii, chd, secret. A component named only in a flow is
-  created automatically.
+  component. Types: user, internet, firewall, waf, gateway, proxy, lb, server, app,
+  api, db, store, queue, hsm, ids, siem, cloud, service.
+- `flow <a> -> <b> ["label"] [data=<class>] [controls="a, b"]` draws a flow. Classes:
+  public, internal, pii, chd (cardholder data), secret. A component named only in a
+  flow is created on its own.
+- `direction RL` turns the drawing from right to left, for Arabic and Hebrew labels:
+  the least trusted zone stands on the right. The review does not change.
 
-A control list names the scheme once, so `controls="Req 3.5, 3.6"` means Req 3.5
+A list of controls names the scheme once, so `controls="Req 3.5, 3.6"` means Req 3.5
 and Req 3.6.
 
-## The viewer
+## The file it makes
 
-Every blueprint Hisn generates is interactive. A reader can pan and zoom, click a
-component to light up every data flow it takes part in, open the review panel and
-select a finding to highlight exactly the parts it concerns, and export a clean
-SVG, a PNG, or a 1200 by 630 share card. It is all in the one file, so it opens
-anywhere with nothing installed.
+A drawing made by `hisn render` can be panned and zoomed. Click a component to follow
+its data, or a finding to see what it is about, and save the drawing as SVG, PNG or a
+1200 by 630 card. It is all in the one file.
 
-![The IEC 62443 blueprint](docs/iec62443.png)
+## Commands
 
-## Use it from an agent
-
-Hisn ships with an agent skill at [skill/SKILL.md](skill/SKILL.md). It teaches an
-assistant the blueprint language, the eight frameworks, the render, check, and
-matrix commands, and how to describe the results honestly. Point your assistant at
-that file, or drop it into a tool that loads skills. Every source in the skill is
-checked against the real engine.
-
-## Install and use
-
-Zero dependency Node tool, Node 18 or newer. Run it without installing:
+Node 18 or newer.
 
 ```
 npx github:SiteQ8/Hisn template hipaa > phi.hisn
-npx github:SiteQ8/Hisn render phi.hisn -o phi.html
-npx github:SiteQ8/Hisn render phi.hisn -o phi-light.html --theme light
+npx github:SiteQ8/Hisn render phi.hisn -o phi.html --theme light
 npx github:SiteQ8/Hisn check phi.hisn --strict
-npx github:SiteQ8/Hisn matrix phi.hisn -o coverage.md
-npx github:SiteQ8/Hisn controls hipaa
-npx github:SiteQ8/Hisn diff old.hisn phi.hisn -o change.html
 npx github:SiteQ8/Hisn check phi.hisn --catalog internal-baseline.json
+npx github:SiteQ8/Hisn controls hipaa
+npx github:SiteQ8/Hisn matrix phi.hisn -o coverage.md
+npx github:SiteQ8/Hisn report phi.hisn -o review.md
+npx github:SiteQ8/Hisn diff old.hisn phi.hisn -o change.html
 npx github:SiteQ8/Hisn card phi.hisn -o phi-card.svg
 npx github:SiteQ8/Hisn serve --open
 ```
 
-Or clone it and call `node bin/hisn.mjs`. There is no bundle: the same engine
-under `docs/app` runs the command line and the browser demo, so there is no parity
-to maintain.
+In a clone, run `node bin/hisn.mjs`. The command line and the page in the browser use
+the same engine, in `docs/app`. `node --test` runs the tests.
 
-## Honest scope
+[skill/SKILL.md](skill/SKILL.md) describes the language and the commands for a coding
+assistant, and how to report a review without claiming more than it shows.
 
-Hisn draws and reviews reference architectures. It does not assess or certify one.
+## Limits
 
-- A template is a starting point for a real design, not evidence of compliance.
-- Naming a control records where that control belongs in the design. It is not
-  evidence that the control is implemented, or implemented correctly.
-- A clean review means the blueprint names a control everywhere these rules look.
-  The rules are a small, opinionated set of structural checks, not a framework
-  audit, and they cannot see a misconfiguration, prove segmentation, or read your
-  running system.
-- Full framework coverage means the blueprint mentions each area in the catalog.
-  The catalogs are subsets chosen for what a drawing can show, so requirements
-  about policy, training, physical premises, and process are left out on purpose.
-  Reaching 100% says the picture is complete, not that the programme is.
-- Control references in the templates are illustrative. Confirm the exact control
-  text against the framework itself.
+- A blueprint is a start for a real design and is not evidence of compliance.
+- Naming a control records where it belongs in the design. It does not show that the
+  control is in place, or that it was done well.
+- A clean review means the drawing names a control everywhere the rules look. The
+  rules are few and look at structure. They cannot see a misconfiguration, prove
+  segmentation or read a running system.
+- Full coverage means the drawing mentions each area in the list. The lists hold only
+  what a drawing can show, so policy, training, premises and process are left out.
+- The control references in the blueprints are illustrations. Check the exact text in
+  the framework itself.
 
-Read a Hisn blueprint as a shared picture to design and review against, and as a
-way to catch the obvious gaps early.
+<!-- about -->
+## The author and the book
+
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+
+Hisn is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a framework changes, its drawing is edited and compared with the one before. The comparison says in a few lines what moved, and the examples in the architecture chapter follow it. It adds:
+
+- What a drawing can show of each framework, and what stays outside it (chapter 4, Laws, Regulations, and Standards)
+- Eleven reference drawings to review a design against, among them the cardholder environment and the Saudi ECC (chapter 11, Security Architecture in Practice)
+- The NIST zero trust model as a drawing, with its policy engine and its enforcement point (chapter 12, Zero Trust Architecture)
+- The zones and conduits of IEC 62443 in a control network (chapter 14, Critical Infrastructure and Operational Technology)
+
+The [About page](https://siteq8.github.io/Hisn/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+حصن أداة لمهندس الأمن يصف فيها النظام في سطور قليلة، فترسم مناطقه وجدرانها والبيانات التي تنتقل بينها، ثم تبين كل موضع لم يذكر له ضابط.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يتغير إطار يعدل مخططه ويقارن بما قبله، فتبين المقارنة في سطور ما زاد وما ضعف، وعليها تراجع أمثلة فصل المعمارية.
+
+- ما يستطيع الرسم أن يبينه من كل إطار وما يبقى خارجه (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
+- نموذج انعدام الثقة الذي وضعه NIST مرسوما، وفيه محرك السياسة ونقطة تطبيقها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
+- مناطق IEC 62443 والقنوات بينها في شبكة تحكم صناعي (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- أحد عشر مخططا مرجعيا يراجع عليها التصميم، منها بيئة بيانات البطاقات والضوابط السعودية (الفصل 13، المعمارية الأمنية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/Hisn/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 

@@ -3,60 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hisn: security and compliance blueprints as code</title>
-<meta name="description" content="Diagram as code for security and compliance reference architectures. Eight framework blueprints including PCI DSS, SWIFT CSP, Zero Trust, HIPAA, GDPR, SOC 2, ISO 27001, and IEC 62443, with a built in review that finds control gaps.">
-<link rel="stylesheet" href="app/styles.css?v=0.5.0">
+<title>Hisn: security architecture drawn from text, then reviewed</title>
+<meta name="description" content="Write a security architecture as a few lines of text. Hisn draws its zones, components and data flows, and lists every place that names no control. Eleven frameworks to start from, among them PCI DSS, SWIFT CSP, ISO 27001, IEC 62443 and the Saudi ECC.">
+<link rel="stylesheet" href="app/styles.css?v=0.8.0">
 <style>
-  html,body{margin:0;height:100%}
-  body{background:var(--hn-bg);color:var(--hn-text);font:14px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
-  header{padding:14px 18px;border-bottom:1px solid var(--hn-line);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-  header h1{font-size:19px;margin:0;letter-spacing:.2px}
-  header .tag{color:var(--hn-dim);font-size:13px}
-  header .sp{flex:1}
-  header a{color:var(--hn-accent);text-decoration:none;font-size:13px;margin-left:14px}
-  header a:hover{text-decoration:underline}
-  main{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr;gap:12px;padding:12px}
-  .col{display:flex;flex-direction:column;gap:8px;min-height:0}
-  .picker{display:flex;gap:6px;flex-wrap:wrap}
-  textarea{flex:1;min-height:0;resize:none;background:var(--hn-panel);color:var(--hn-text);border:1px solid var(--hn-line);border-radius:10px;padding:12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
-  textarea:focus{outline:none;border-color:var(--hn-accent)}
-  .err{min-height:18px;color:#e5647d;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
-  @media (max-width:820px){ main{grid-template-columns:1fr;grid-template-rows:220px 1fr} }
+  @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+  @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+  :root { --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --wall: #3b2c22; --on-wall: #fff6ea; --on-wall-soft: #d9c6ae; --gate: #f0a84f; --wrap: min(1360px, 100% - 2 * clamp(16px, 4vw, 40px)); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { background: var(--hn-bg); color: var(--hn-text); font: 400 16px/1.6 var(--sans); }
+  h1, h2, p { margin: 0; }
+  h1, h2 { font-weight: 600; text-wrap: balance; }
+  a { color: var(--hn-accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--hn-accent); outline-offset: 3px; }
+  .wrap { width: var(--wrap); margin-inline: auto; }
+
+  .top { background: var(--wall); color: var(--on-wall); }
+  .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
+  .top :focus-visible { outline-color: var(--gate); }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; font-weight: 600; font-size: 20px; text-decoration: none; }
+  .brand img { width: 44px; height: 44px; }
+  .brand [lang] { color: var(--gate); }
+  .top nav { display: flex; align-items: center; gap: 0 24px; }
+  .top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--on-wall-soft); font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
+  .top nav :is(a, button):hover { color: var(--on-wall); }
+
+  .intro { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px 72px; align-items: end; padding-block: 52px 36px; }
+  h1 { font-size: clamp(30px, 1.2rem + 2.2vw, 46px); line-height: 1.18; letter-spacing: -.02em; }
+  .intro p { max-width: 60ch; color: var(--hn-dim); font-size: 17px; }
+
+  .picker { display: flex; gap: 0 28px; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--hn-line); }
+  .picker button { flex: none; min-height: 48px; padding: 4px 0 0; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--hn-dim); font: inherit; font-size: 15px; cursor: pointer; }
+  .picker button:hover { color: var(--hn-text); }
+  .picker button.hn-on { border-color: var(--hn-accent); color: var(--hn-text); font-weight: 600; }
+  .picker button:focus-visible { outline-offset: -4px; }
+
+  .hn-app { height: auto; gap: 0; }
+  .hn-toolbar { padding-block: 14px; }
+  .hn-btn { min-height: 40px; }
+  .hn-stage { padding-block: 8px 20px; border: 0; overflow-x: auto; }
+  .hn-stage .hn-svg { width: 100%; height: auto; min-width: 940px; max-width: calc(var(--w, 1360) * 1.08px); margin-inline: auto; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; padding-block: 40px 64px; border-top: 1px solid var(--hn-line); }
+  .write { display: flex; flex-direction: column; gap: 10px; }
+  .write label { font-weight: 600; font-size: 20px; }
+  .write p { color: var(--hn-dim); font-size: 15px; }
+  textarea { flex: 1; min-height: 520px; padding: 16px 18px; resize: vertical; background: var(--hn-panel); color: var(--hn-text); border: 1px solid var(--hn-line); border-radius: 4px; font: 13.5px/1.7 var(--mono); tab-size: 2; }
+  .err { min-height: 24px; color: var(--hn-high); font-size: 15px; }
+  .hn-review-head { flex-wrap: wrap; padding: 0 0 12px; cursor: default; }
+  .hn-review-title { flex: 1 0 100%; font-size: 20px; font-weight: 600; }
+  .hn-review-sum { font-size: 15px; }
+  .hn-fold { font-size: 15px; cursor: pointer; }
+  .hn-review-list { max-height: 560px; }
+  .hn-review :is(.hn-sev, .hn-finding-t, .hn-finding-d, .hn-finding-f, .hn-clean, .hn-cover) { font-size: 15px; }
+  .hn-review-title, .hn-finding-t, .hn-cover caption { font-weight: 600; }
+
+  .run { padding-block: 56px 72px; border-top: 1px solid var(--hn-line); }
+  .run h2 { font-size: 26px; line-height: 1.3; }
+  .run h2 + p { margin-top: 8px; color: var(--hn-dim); }
+  .run dl { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 0 40px; margin: 28px 0 0; }
+  .run dl > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--hn-line); }
+  .run dt { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
+  .run dd { margin: 0; color: var(--hn-dim); }
+
+  .foot { padding-block: 32px 40px; border-top: 1px solid var(--hn-line); color: var(--hn-dim); font-size: 15px; }
+  .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
+  .foot p { max-width: 72ch; }
+
+  @media (min-width: 1040px) { .hn-stage { margin-inline: -26px; } }
+  @media (max-width: 900px) {
+    .intro, .desk { grid-template-columns: minmax(0, 1fr); }
+    .intro { padding-block: 36px 24px; }
+    textarea { min-height: 340px; }
+    .run dl { display: block; }
+    .run dl > div { display: block; }
+    .run dd { margin-top: 4px; }
+  }
+  @media (max-width: 560px) {
+    .hn-spacer, .hn-hint { flex-basis: 100%; }
+    .hn-spacer { height: 0; }
+    .top nav { width: 100%; justify-content: space-between; }
+  }
 </style>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://siteq8.github.io/Hisn/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
-<body>
-<header>
-  <h1>Hisn</h1>
-  <span class="tag">security and compliance blueprints as code, reviewed as you write them</span>
-  <span class="sp"></span>
-  <a href="https://github.com/SiteQ8/Hisn">GitHub</a>
+<body class="hn-light">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>Hisn</span><span lang="ar" dir="rtl">حصن</span></a>
+    <nav aria-label="Site">
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/Hisn">GitHub</a>
+      <button type="button" id="hn-theme">Dark</button>
+    </nav>
+  </div>
 </header>
 <main>
-  <div class="col">
-    <div class="picker" id="hn-picker"></div>
-    <textarea id="hn-src" spellcheck="false" aria-label="Blueprint source"></textarea>
-    <div class="err" id="hn-err"></div>
-  </div>
-  <div class="col">
+  <section class="intro wrap">
+    <h1>Draw a secure architecture from a few lines of text</h1>
+    <p>Hisn draws the zones of a system, the components in them and the data that moves between them, then lists every place that names no control. Start from one of eleven frameworks or from an empty page.</p>
+  </section>
+  <div class="wrap">
+    <div class="picker" id="hn-picker" role="group" aria-label="Frameworks to start from"></div>
     <div id="hn-root" class="hn-app">
       <div class="hn-toolbar">
-        <button class="hn-btn" id="hn-theme" title="Toggle theme">Light</button>
-        <button class="hn-btn" id="hn-zout" title="Zoom out">&#8722;</button>
-        <button class="hn-btn" id="hn-zin" title="Zoom in">&#43;</button>
-        <button class="hn-btn" id="hn-zreset" title="Reset view">Reset</button>
-        <button class="hn-btn" id="hn-svg" title="Export SVG">SVG</button>
-        <button class="hn-btn" id="hn-png" title="Export PNG">PNG</button>
-        <button class="hn-btn" id="hn-card" title="Export share image">Card</button>
+        <span class="hn-hint">Click a component to follow its data</span>
         <span class="hn-spacer"></span>
-        <span class="hn-hint">click a component to trace its data flows</span>
+        <button type="button" class="hn-btn" id="hn-zout" aria-label="Zoom out">&#8722;</button>
+        <button type="button" class="hn-btn" id="hn-zin" aria-label="Zoom in">&#43;</button>
+        <button type="button" class="hn-btn" id="hn-zreset">Reset</button>
+        <button type="button" class="hn-btn" id="hn-svg">Save SVG</button>
+        <button type="button" class="hn-btn" id="hn-png">Save PNG</button>
+        <button type="button" class="hn-btn" id="hn-card" title="A picture of 1200 by 630 for a link or a post">Save card</button>
       </div>
       <div class="hn-stage" id="hn-stage"></div>
-      <div class="hn-review" id="hn-review" data-open="0"></div>
+    </div>
+    <div class="desk">
+      <div class="write">
+        <label for="hn-src">The text</label>
+        <p>Change a line and the drawing follows. Take the controls off a flow and it turns dashed.</p>
+        <textarea id="hn-src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="err" id="hn-err" role="status"></div>
+      </div>
+      <div class="hn-review" id="hn-review" data-open="1"></div>
     </div>
   </div>
+  <section class="run">
+    <div class="wrap">
+      <h2>On your own files</h2>
+      <p>Node 18 or newer, and nothing else to install. The files never leave your machine.</p>
+      <dl>
+        <div><dt>npx github:SiteQ8/Hisn template pci &gt; cde.hisn</dt><dd>Writes the PCI DSS blueprint to a file you can edit</dd></div>
+        <div><dt>npx github:SiteQ8/Hisn render cde.hisn -o cde.html</dt><dd>Draws it in one page that opens anywhere</dd></div>
+        <div><dt>npx github:SiteQ8/Hisn check cde.hisn --strict</dt><dd>Reviews it, and fails the build when a high finding is left</dd></div>
+        <div><dt>npx github:SiteQ8/Hisn diff before.hisn after.hisn</dt><dd>Says what a change to the design made weaker</dd></div>
+        <div><dt>npx github:SiteQ8/Hisn report cde.hisn -o review.md</dt><dd>Writes the review as a report with a place to sign, in English or Arabic</dd></div>
+      </dl>
+    </div>
+  </section>
 </main>
-<script src="app/viewer.js?v=0.5.0"></script>
-<script src="app/review.js?v=0.5.0"></script>
-<script type="module" src="app/demo.js?v=0.5.0"></script>
+<footer class="foot">
+  <div class="wrap">
+    <p>A named control shows where it belongs in the design. It does not prove that the control is in place.</p>
+    <p>MIT licence</p>
+  </div>
+</footer>
+<script src="app/viewer.js?v=0.8.0"></script>
+<script src="app/review.js?v=0.8.0"></script>
+<script type="module" src="app/demo.js?v=0.8.0"></script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">حصن عمل مستقل لعلي العنزي ولا يمثل الجهات التي أصدرت هذه الأطر، وهو يراجع التصميم على الورق ولا يفحص نظاما يعمل ولا يمنح شهادة التزام، وما تكتبه فيه يبقى في متصفحك.</span><span data-l="en" lang="en" dir="ltr">Hisn is independent work by Ali AlEnezi and does not represent the bodies that issue these frameworks. It reviews a design on paper. It does not test a running system and it is not a certificate of compliance. What you write stays in your browser.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#hn-picker" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأطر</span><span data-l="en" lang="en" dir="ltr">Frameworks</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر إطارا من الأحد عشر ليفتح مخططه المرجعي.</span><span data-l="en" lang="en" dir="ltr">Choose one of the eleven to open its reference drawing.</span></p></div>
+      <div class="sq-step" data-at="#hn-stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تبدأ المناطق من الأقل ثقة ويزداد الجدار سمكا كلما زادت الثقة، واضغط أي مكون لتتبع بياناته.</span><span data-l="en" lang="en" dir="ltr">Zones start from the least trusted, and the wall gets thicker as trust rises. Press a component to follow its data.</span></p></div>
+      <div class="sq-step" data-at=".hn-toolbar" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التكبير والحفظ</span><span data-l="en" lang="en" dir="ltr">Zoom and save</span></h2><p><span data-l="ar" lang="ar" dir="rtl">كبر الرسم أو احفظه صورة تضعها في تقريرك.</span><span data-l="en" lang="en" dir="ltr">Zoom in, or save the drawing as a picture for your report.</span></p></div>
+      <div class="sq-step" data-at="#hn-src" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النص</span><span data-l="en" lang="en" dir="ltr">The text</span></h2><p><span data-l="ar" lang="ar" dir="rtl">غير سطرا فيتغير الرسم، وإذا حذفت الضوابط من مسار صار خطه متقطعا.</span><span data-l="en" lang="en" dir="ltr">Change a line and the drawing follows. A flow that names no control turns dashed.</span></p></div>
+      <div class="sq-step" data-at="#hn-review" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المراجعة</span><span data-l="en" lang="en" dir="ltr">The review</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هنا كل موضع لم يذكر له ضابط، ثم مجالات الإطار وما ذكره الرسم منها.</span><span data-l="en" lang="en" dir="ltr">Each place that names no control, then the areas of the framework and which of them the drawing names.</span></p></div>
+      <div class="sq-step" data-at=".run dl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">على ملفاتك</span><span data-l="en" lang="en" dir="ltr">On your own files</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تعمل الأداة نفسها على جهازك وفي خط التسليم المستمر.</span><span data-l="en" lang="en" dir="ltr">The same tool runs on your machine and in a delivery pipeline.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="hisn-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

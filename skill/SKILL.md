@@ -117,6 +117,8 @@ flow app -> siem "audit log" data=internal controls="Req 10.2"
 
 ## What the review looks for
 
+- A word that is not in the language. A flow marked `data=pan` would otherwise be
+  taken for internal data and pass.
 - Sensitive data, meaning cardholder data or secret material, moving with no named
   control. Personal data is the same finding at a lower severity.
 - A flow that crosses more than one trust level in a single step. Reaching a

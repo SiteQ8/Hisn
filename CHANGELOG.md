@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.3
+
+- A word that is not in the language is a high finding, with its line and what was
+  read in its place. `data=pan` used to be taken for internal data, `type=database`
+  for a server and `trust=untrustd` for a restricted zone, and the review said nothing
+  about it.
+- A hash inside a label no longer starts a comment. A flow named "uses C#" lost its
+  controls to it.
+- The curly quotes that a phone types are read as quotes.
+- 125 tests.
+
 ## 0.8.2
 
 - The page of a comparison paints only what changed. Components that a finding named

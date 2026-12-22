@@ -85,6 +85,8 @@ Draft under review  (pci)
 
 It looks for:
 
+- A word that is not in the language. A flow marked `data=pan` would otherwise be
+  taken for internal data and pass.
 - Cardholder data or secret material that moves with no named control, and personal
   data at a lower severity.
 - A flow that crosses more than one trust level in one step. Reaching a gateway,

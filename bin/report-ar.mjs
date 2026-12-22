@@ -18,7 +18,15 @@ export const AR = {
   severity: { high: "عالية", medium: "متوسطة", low: "منخفضة" },
 };
 
+const KIND = { data: "أصناف البيانات", trust: "مستويات الثقة", type: "أنواع المكونات" };
+
 const RULES = {
+  "unknown-word": (n, data, f) => {
+    const u = f.word, what = f.flows.length ? `المسار من ${n[0]} إلى ${n[1]}` : u.component ? n[0] : `المنطقة ${u.zone}`;
+    return ["كلمة في الملف غير معروفة",
+      u.key ? `في السطر ${u.line} كتبت ${u.key}=${u.word} وهي ليست من ${KIND[u.key]}، فحسبتها المراجعة ${u.read} في ${what}` : `في السطر ${u.line} كلمة لم تقرأ هي ${u.word}، فمراجعة ${what} ناقصة`,
+      u.key ? `اكتب واحدة من هذه: ${u.known.join(", ")}` : "انظر هل أخطأت في الاسم الذي قبل علامة التساوي، أو كتبت قيمة فيها مسافة من غير علامتي تنصيص"];
+  },
   "sensitive-flow-uncontrolled": (n, data) => ["بيانات حساسة تنتقل ولم يذكر لها ضابط",
     `المسار من ${n[0]} إلى ${n[1]} ينقل ${data === "chd" ? "بيانات حاملي البطاقات" : "مفاتيح أو بيانات دخول"} ولم يذكر معه ضابط`,
     "اذكر الضابط الذي يحمي هذا المسار، مثل متطلب التشفير أثناء النقل أو إدارة المفاتيح في الإطار الذي تعمل به"],
@@ -51,6 +59,6 @@ const RULES = {
 export function findingAr(f, ir) {
   const names = f.components.map((id) => (ir.components.find((c) => c.id === id) || { label: id }).label);
   const flow = ir.flows[Number(String(f.flows[0] || "f-1").slice(1))];
-  const [title, detail, fix] = RULES[f.rule](names, flow && flow.data);
+  const [title, detail, fix] = RULES[f.rule](names, flow && flow.data, f);
   return { ...f, title, detail, fix };
 }

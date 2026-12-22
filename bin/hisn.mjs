@@ -13,7 +13,7 @@ import { AR, findingAr } from "./report-ar.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const VERSION = "0.8.2";
+const VERSION = "0.8.3";
 
 function usage() {
   process.stdout.write(

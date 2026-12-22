@@ -147,3 +147,22 @@ test("a blueprint naming no controls yields an empty matrix", () => {
   assert.equal(matrix(parse('component a "A"\nflow a -> a')).length, 0);
   assert.match(matrixMarkdown(parse('component a "A"\nflow a -> a')), /No controls are named/);
 });
+
+test("a slip in a word is a high finding, because something else was reviewed", () => {
+  const src = 'zone n "Net" trust=untrustd\nzone c "Cards" trust=secure\ncomponent a "App" zone=n type=app\ncomponent d "Card store" zone=c type=database\nflow a -> d "keeps" data=pan';
+  const found = check(parse(src)).findings.filter((f) => f.rule === "unknown-word");
+  assert.deepEqual(found.map((f) => f.severity), ["high", "high", "high"]);
+  assert.match(found[0].detail, /Line 1 says trust=untrustd.*Net as restricted/);
+  assert.match(found[1].detail, /Line 4 says type=database.*Card store as server/);
+  assert.match(found[2].detail, /Line 5 says data=pan.*from App to Card store as internal/);
+  assert.match(found[2].fix, /public, internal, pii, chd, secret/);
+  assert.deepEqual(found.map((f) => f.components), [["a"], ["d"], ["a", "d"]]);
+  assert.deepEqual(found[2].flows, ["f0"]);
+});
+
+test("a word that was not read is a high finding", () => {
+  const f = check(parse('component a "A" controls=Req 3.5\ncomponent b "B" control="Req 1"\nflow a -> b')).findings.filter((x) => x.rule === "unknown-word");
+  assert.equal(f.length, 2);
+  assert.match(f[0].detail, /Line 1 has 3\.5 in it/);
+  assert.match(f[1].detail, /Line 2 has control= in it/);
+});

@@ -20,6 +20,20 @@ export const COMPONENT_TYPES = [
   "app", "api", "db", "store", "queue", "hsm", "ids", "siem", "cloud", "service",
 ];
 
+// A line without its comment. A hash inside a label belongs to the label, and the
+// curly quotes that a phone types are read as the straight ones.
+function statement(line) {
+  let out = "", open = "";
+  for (const ch of line) {
+    const kind = ch === '"' ? "straight" : /[\u201c-\u201f]/.test(ch) ? "curly" : "";
+    if (ch === "#" && !open) break;
+    if (kind && !open) { open = kind; out += '"'; }
+    else if (kind && kind === open) { open = ""; out += '"'; }
+    else out += ch;
+  }
+  return out.trim();
+}
+
 function tokenize(line) {
   const out = [];
   let i = 0;
@@ -49,16 +63,17 @@ function tokenize(line) {
   return out;
 }
 
-function opts(tokens) {
-  // key=value tokens; a quoted value keeps its spaces (controls="Req 3.4, 4.1")
-  const o = {};
+// key=value tokens; a quoted value keeps its spaces (controls="Req 3.4, 4.1").
+// What is left over is kept as well, because a word that was skipped is a word the
+// review did not read.
+function opts(tokens, keys) {
+  const o = { unread: [] };
   for (const t of tokens) {
     const s = t.v;
     const eq = s.indexOf("=");
-    if (eq > 0 && !t.quoted) {
-      const k = s.slice(0, eq).toLowerCase();
-      o[k] = s.slice(eq + 1);
-    }
+    const k = eq > 0 && !t.quoted ? s.slice(0, eq).toLowerCase() : "";
+    if (keys.includes(k)) o[k] = s.slice(eq + 1);
+    else o.unread.push(k ? k + "=" : s);
   }
   return o;
 }
@@ -89,16 +104,25 @@ export function parse(text) {
     zones: [],
     components: [],
     flows: [],
+    unknown: [], // the words that are not in the language, each with its line and what was read in its place
   };
   const zoneIds = new Set();
   const compIds = new Set();
   const lines = String(text).split("\n");
 
   for (let ln = 0; ln < lines.length; ln++) {
-    const line = lines[ln].split("#")[0].trim();
+    const line = statement(lines[ln]);
     if (!line) continue;
     const tokens = tokenize(line);
     const head = tokens[0].v.toLowerCase();
+    // on: the zone, the component or the flow that the word belongs to
+    const pick = (o, key, known, fallback, on) => {
+      const word = (o[key] || fallback).toLowerCase();
+      if (known.includes(word)) return word;
+      ir.unknown.push({ line: ln + 1, key, word: o[key], read: fallback, known, ...on });
+      return fallback;
+    };
+    const rest = (o, on) => o.unread.forEach((word) => ir.unknown.push({ line: ln + 1, key: "", word, read: "", known: [], ...on }));
 
     if (head === "title") {
       ir.title = line.slice(line.toLowerCase().indexOf("title") + 5).trim().replace(/^"|"$/g, "");
@@ -109,19 +133,21 @@ export function parse(text) {
     } else if (head === "zone") {
       if (tokens.length < 2) throw new Error(`line ${ln + 1}: zone needs an id`);
       const id = tokens[1].v;
-      const label = tokens[2] && tokens[2].quoted ? tokens[2].v : id;
-      const o = opts(tokens.slice(2));
-      let trust = (o.trust || "restricted").toLowerCase();
-      if (!TRUST_LEVELS.includes(trust)) trust = "restricted";
+      const named = tokens[2] && tokens[2].quoted;
+      const label = named ? tokens[2].v : id;
+      const o = opts(tokens.slice(named ? 3 : 2), ["trust"]);
+      const trust = pick(o, "trust", TRUST_LEVELS, "restricted", { zone: id });
+      rest(o, { zone: id });
       if (!zoneIds.has(id)) { zoneIds.add(id); ir.zones.push({ id, label, trust }); }
       else { const z = ir.zones.find((x) => x.id === id); z.label = label; z.trust = trust; }
     } else if (head === "component" || head === "node") {
       if (tokens.length < 2) throw new Error(`line ${ln + 1}: component needs an id`);
       const id = tokens[1].v;
-      const label = tokens[2] && tokens[2].quoted ? tokens[2].v : id;
-      const o = opts(tokens.slice(2));
-      let type = (o.type || "server").toLowerCase();
-      if (!COMPONENT_TYPES.includes(type)) type = "server";
+      const named = tokens[2] && tokens[2].quoted;
+      const label = named ? tokens[2].v : id;
+      const o = opts(tokens.slice(named ? 3 : 2), ["zone", "type", "controls"]);
+      const type = pick(o, "type", COMPONENT_TYPES, "server", { component: id });
+      rest(o, { component: id });
       const controls = parseControls(o.controls);
       const comp = { id, label, zone: o.zone || "", type, controls };
       if (!compIds.has(id)) { compIds.add(id); ir.components.push(comp); }
@@ -132,11 +158,12 @@ export function parse(text) {
       const from = tokens[arrow - 1].v;
       const to = tokens[arrow + 1] ? tokens[arrow + 1].v : "";
       if (!to) throw new Error(`line ${ln + 1}: a flow needs a target after '->'`);
-      const rest = tokens.slice(arrow + 2);
-      const label = rest[0] && rest[0].quoted ? rest[0].v : "";
-      const o = opts(rest);
-      let data = (o.data || "internal").toLowerCase();
-      if (!DATA_CLASSES.includes(data)) data = "internal";
+      const after = tokens.slice(arrow + 2);
+      const named = after[0] && after[0].quoted;
+      const label = named ? after[0].v : "";
+      const o = opts(after.slice(named ? 1 : 0), ["data", "controls"]);
+      const data = pick(o, "data", DATA_CLASSES, "internal", { flow: ir.flows.length });
+      rest(o, { flow: ir.flows.length });
       const controls = parseControls(o.controls);
       ir.flows.push({ from, to, label, data, controls });
     } else {

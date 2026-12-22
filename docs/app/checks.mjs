@@ -51,6 +51,26 @@ export function check(ir, options) {
     });
   };
 
+  // a word that is not in the language. The parser reads something else in its place,
+  // and a flow marked data=pan would pass as internal without anybody noticing
+  for (const u of ir.unknown || []) {
+    const f = flows[u.flow], c = compById[u.component], z = zoneById[u.zone];
+    const what = f ? `the flow from ${label(compById, f.from)} to ${label(compById, f.to)}` : c ? c.label : z ? z.label : "";
+    const kind = { data: "a class of data", trust: "a level of trust", type: "a type of component" }[u.key];
+    add(
+      "unknown-word",
+      "high",
+      "A word in the file is not known",
+      kind
+        ? `Line ${u.line} says ${u.key}=${u.word}, which is not ${kind}, so the review took ${what} as ${u.read}.`
+        : `Line ${u.line} has ${u.word} in it, which was not read, so the review of ${what} is missing something.`,
+      kind ? `Write one of these: ${u.known.join(", ")}.` : "Look for a slip in the name before the equals sign, or for a value with spaces that is not in double quotes.",
+      f ? [f.from, f.to] : c ? [c.id] : ir.components.filter((x) => z && x.zone === z.id).map((x) => x.id),
+      f ? [f.id] : []
+    );
+    findings[findings.length - 1].word = u;
+  }
+
   // sensitive data moving with no named control
   for (const f of flows) {
     if (!f.controls.length && SENSITIVE.has(f.data)) {

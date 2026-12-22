@@ -94,3 +94,29 @@ test("validate is clean for a well formed blueprint", () => {
   const ir = parse('zone z "Z" trust=secure\ncomponent a "A" zone=z\ncomponent b "B" zone=z\nflow a -> b');
   assert.deepEqual(validate(ir), []);
 });
+
+test("a hash inside a label belongs to the label", () => {
+  const ir = parse('component a "Lane #4" type=app\ncomponent b "B"\nflow a -> b "uses C#" data=chd controls="Req 4.2" # a comment');
+  assert.equal(ir.components[0].label, "Lane #4");
+  assert.equal(ir.components[0].type, "app");
+  assert.equal(ir.flows[0].label, "uses C#");
+  assert.equal(ir.flows[0].data, "chd");
+  assert.deepEqual(ir.flows[0].controls, ["Req 4.2"]);
+  assert.deepEqual(ir.unknown, []);
+});
+
+test("the curly quotes that a phone types are quotes", () => {
+  const ir = parse('component a \u201cCard store\u201d type=db controls=\u201cReq 3.5\u201d\ncomponent b "The \u201cold\u201d one" controls=\u201cReq 1.3, 1.4\u201d');
+  assert.equal(ir.components[0].label, "Card store");
+  assert.deepEqual(ir.components[0].controls, ["Req 3.5"]);
+  assert.equal(ir.components[1].label, "The \u201cold\u201d one");
+  assert.deepEqual(ir.components[1].controls, ["Req 1.3", "Req 1.4"]);
+  assert.deepEqual(ir.unknown, []);
+});
+
+test("a word that is not in the language is kept with its line", () => {
+  const ir = parse('zone z "Z" trust=trusted\ncomponent a "A" zone=z type=database\n\nflow a -> b data=pan control="Req 4.2"');
+  assert.deepEqual(ir.unknown.map((u) => [u.line, u.key, u.word, u.read]), [
+    [1, "trust", "trusted", "restricted"], [2, "type", "database", "server"], [4, "data", "pan", "internal"], [4, "", "control=", ""],
+  ]);
+});

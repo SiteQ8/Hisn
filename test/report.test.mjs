@@ -47,3 +47,13 @@ test("a report without a finding says so in both languages", () => {
   assert.ok(run(["report", src]).includes("Nothing to flag"));
   assert.ok(run(["report", src, "--lang", "ar"]).includes("لا توجد ملاحظات"));
 });
+
+test("the arabic report names a word that is not in the language", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hisn-"));
+  const src = join(dir, "t.hisn");
+  writeFileSync(src, 'title t\nzone a "عام" trust=secur\ncomponent x "التطبيق" zone=a type=database\ncomponent y "المخزن" zone=a type=db contrls="Req 3.5"\nflow x -> y "يحفظ" data=pan\n');
+  const md = run(["report", src, "--lang", "ar"]);
+  assert.equal(md.split("كلمة في الملف غير معروفة").length - 1, 4);
+  assert.ok(md.includes("data=pan") && md.includes("المسار من التطبيق إلى المخزن") && md.includes("contrls="));
+  assert.ok(!/undefined/.test(md));
+});

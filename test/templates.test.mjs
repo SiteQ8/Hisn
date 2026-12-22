@@ -17,6 +17,7 @@ test("every blueprint has a short label for a picker", () => {
 test("each blueprint parses cleanly", () => {
   for (const name of templateNames) {
     assert.deepEqual(validate(parse(templates[name])), [], name + " should validate");
+    assert.deepEqual(parse(templates[name]).unknown, [], name + " should use only words of the language");
   }
 });
 

@@ -12,7 +12,7 @@ component engineer "Engineer" zone=internet type=user
 component cdn "CDN" zone=edge type=proxy controls="CC6.6"
 component lb "Load balancer" zone=edge type=lb controls="CC6.6"
 component api "Application API" zone=appzone type=api controls="CC6.1"
-component worker "Background worker" zone=appzone type=service controls="CC8.1"
+component worker "Background worker" zone=appzone type=service controls="CC6.1"
 component db "Primary database" zone=datazone type=db controls="CC6.1"
 component secrets "Secrets manager" zone=datazone type=hsm controls="CC6.1"
 component backup "Backup store" zone=datazone type=store controls="A1.2"

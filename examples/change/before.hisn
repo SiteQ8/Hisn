@@ -11,7 +11,7 @@ component waf "Web application firewall" zone=dmz type=waf controls="Req 6.4"
 component reports "Finance reports" zone=corp type=app controls="Req 7.2"
 component fw "Segmentation firewall" zone=cde type=firewall controls="Req 1.4"
 component checkout "Checkout" zone=cde type=app controls="Req 6.2"
-component vault "Card vault" zone=cde type=db controls="Req 3.4, 3.5"
+component vault "Card vault" zone=cde type=db controls="Req 3.5, 3.6"
 component siem "Logging and monitoring" zone=cde type=siem controls="Req 10.2"
 
 flow shopper -> waf "HTTPS" data=chd controls="Req 4.2"

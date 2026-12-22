@@ -32,17 +32,17 @@ How to read a drawing:
 
 | Name | Blueprint |
 | --- | --- |
-| `pci` | [PCI DSS cardholder data environment](docs/pci.png), with requirement references |
-| `swift` | [SWIFT customer security programme secure zone](docs/swift.png), with CSCF references |
-| `zerotrust` | [Zero trust architecture](docs/zerotrust.png), the NIST logical model |
-| `hipaa` | [HIPAA security rule ePHI environment](docs/hipaa.png) |
+| `pci` | [PCI DSS cardholder data environment](docs/pci.png), with the requirements of PCI DSS 4.0.1 |
+| `swift` | [SWIFT customer security programme secure zone](docs/swift.png), with the controls of CSCF v2026 |
+| `zerotrust` | [Zero trust architecture](docs/zerotrust.png), the logical model of NIST SP 800-207 with controls of SP 800-53 Rev. 5 |
+| `hipaa` | [HIPAA security rule ePHI environment](docs/hipaa.png), with the paragraphs of 45 CFR Part 164 |
 | `gdpr` | [GDPR personal data processing](docs/gdpr.png), with article references |
-| `soc2` | [SOC 2 production environment](docs/soc2.png), with trust services criteria |
-| `iso27001` | [ISO 27001 information security zones](docs/iso27001.png), with Annex A references |
-| `iec62443` | [IEC 62443 zones and conduits](docs/iec62443.png) for industrial control systems |
-| `nca` | [NCA essential cybersecurity controls](docs/nca.png), with ECC subdomain references |
+| `soc2` | [SOC 2 production environment](docs/soc2.png), with the 2017 trust services criteria |
+| `iso27001` | [ISO 27001 information security zones](docs/iso27001.png), with Annex A controls of ISO/IEC 27001:2022 |
+| `iec62443` | [IEC 62443 zones and conduits](docs/iec62443.png) for industrial control systems, with system requirements of IEC 62443-3-3 |
+| `nca` | [NCA essential cybersecurity controls](docs/nca.png), with the controls of ECC-2:2024 |
 | `nis2` | [NIS2 essential entity systems](docs/nis2.png), with Article 21 and 23 references |
-| `cis` | [CIS Controls enterprise environment](docs/cis.png) |
+| `cis` | [CIS Controls enterprise environment](docs/cis.png), with the safeguards of CIS Controls v8.1 |
 
 ```
 npx github:SiteQ8/Hisn template pci > cde.hisn
@@ -115,7 +115,7 @@ never mentions. For the same draft:
 The lists name the family of a requirement and not its sub numbers. Sub numbers move
 between versions of a framework, and what matters in a drawing is whether it says
 anything about protecting stored data, not whether it says 3.4 or 3.5. A control
-answers for an area when it starts with it, so `Req 3.4` answers for `Req 3`.
+answers for an area when it starts with it, so `Req 3.5` answers for `Req 3`.
 `hisn controls pci` prints the list of a framework.
 
 ### Your own controls
@@ -150,8 +150,8 @@ $ hisn matrix cde.hisn
 | Control | Components | Flows |
 | --- | --- | --- |
 | Req 1.3 | Segmentation firewall | web to fw |
-| Req 3.4 | Cardholder data store | fw to app, app to vault |
-| Req 3.5 | Key management HSM | app to hsm |
+| Req 3.5 | Cardholder data store | fw to app, app to vault |
+| Req 3.6 | Key management HSM | app to hsm |
 ```
 
 `hisn report cde.hisn -o review.md` writes the whole review as a report: a summary,
@@ -180,7 +180,7 @@ $ hisn diff examples/change/before.hisn examples/change/after.hisn
           Analytics export takes part in a flow carrying sensitive data but names no control of its own.
 
   medium A component lost a control
-          Card vault no longer names Req 3.4.
+          Card vault no longer names Req 3.6.
 
   review went from 0 high, 0 medium  to  2 high, 0 medium
 ```
@@ -209,7 +209,7 @@ A blueprint is a `.hisn` file. Every line is one statement, text after a hash is
 comment, and labels are in double quotes.
 
 ```
-title PCI DSS cardholder data environment
+title PCI DSS 4.0.1 cardholder data environment
 framework pci
 
 zone internet "Internet" trust=untrusted
@@ -218,18 +218,18 @@ zone cde "Cardholder data environment" trust=secure
 zone mgmt "Management" trust=management
 
 component cardholder "Cardholder" zone=internet type=user
-component waf "Web application firewall" zone=dmz type=waf controls="Req 6.6"
+component waf "Web application firewall" zone=dmz type=waf controls="Req 6.4"
 component fw "Segmentation firewall" zone=cde type=firewall controls="Req 1.2, 1.3"
 component app "Payment application" zone=cde type=app controls="Req 6.2"
-component vault "Cardholder data store" zone=cde type=db controls="Req 3.4"
-component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.5, 3.6"
+component vault "Cardholder data store" zone=cde type=db controls="Req 3.5"
+component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.6, 3.7"
 component siem "Logging and monitoring" zone=mgmt type=siem controls="Req 10.2"
 
-flow cardholder -> waf "HTTPS" data=chd controls="Req 4.1"
+flow cardholder -> waf "HTTPS" data=chd controls="Req 4.2"
 flow waf -> fw "into the CDE" data=chd controls="Req 1.3"
-flow fw -> app "tokenize" data=chd controls="Req 3.4"
-flow app -> vault "store token" data=chd controls="Req 3.4"
-flow app -> hsm "encrypt" data=secret controls="Req 3.5"
+flow fw -> app "tokenize" data=chd controls="Req 3.5"
+flow app -> vault "store token" data=chd controls="Req 3.5"
+flow app -> hsm "encrypt" data=secret controls="Req 3.6"
 flow app -> siem "audit log" data=internal controls="Req 10.2"
 ```
 
@@ -247,8 +247,8 @@ flow app -> siem "audit log" data=internal controls="Req 10.2"
 - `direction RL` turns the drawing from right to left, for Arabic and Hebrew labels:
   the least trusted zone stands on the right. The review does not change.
 
-A list of controls names the scheme once, so `controls="Req 3.5, 3.6"` means Req 3.5
-and Req 3.6.
+A list of controls names the scheme once, so `controls="Req 3.6, 3.7"` means Req 3.6
+and Req 3.7.
 
 ## The file it makes
 
@@ -299,7 +299,7 @@ assistant, and how to report a review without claiming more than it shows.
 
 Hisn is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a framework changes, its drawing is edited and compared with the one before. The comparison says in a few lines what moved, and the examples in the architecture chapter follow it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Hisn compares the drawing of a framework before and after a change and says in a few lines what was gained and what was weakened. Those lines show which examples in the architecture chapter to revise. It adds:
 
 - What a drawing can show of each framework, and what stays outside it (chapter 4, Laws, Regulations, and Standards)
 - Eleven reference drawings to review a design against, among them the cardholder environment and the Saudi ECC (chapter 11, Security Architecture in Practice)
@@ -322,12 +322,12 @@ The [About page](https://siteq8.github.io/Hisn/about/) shows where each of these
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يتغير إطار يعدل مخططه ويقارن بما قبله، فتبين المقارنة في سطور ما زاد وما ضعف، وعليها تراجع أمثلة فصل المعمارية.
+يقارن حصن مخطط الإطار بعد تعديله بما كان عليه، ويذكر في سطور قليلة ما زاد وما ضعف، ومن هذه السطور يعرف ما يتغير في أمثلة فصل المعمارية.
 
 - ما يستطيع الرسم أن يبينه من كل إطار وما يبقى خارجه (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- نموذج انعدام الثقة الذي وضعه NIST مرسوما، وفيه محرك السياسة ونقطة تطبيقها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
+- نموذج انعدام الثقة الذي وضعه NIST مرسوما، وفيه محرك السياسة ونقطة إنفاذها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
 - مناطق IEC 62443 والقنوات بينها في شبكة تحكم صناعي (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- أحد عشر مخططا مرجعيا يراجع عليها التصميم، منها بيئة بيانات البطاقات والضوابط السعودية (الفصل 13، المعمارية الأمنية)
+- أحد عشر مخططا مرجعيا يقابل بها القارئ تصميمه، منها بيئة بيانات البطاقات والضوابط الأساسية السعودية (الفصل 13، المعمارية الأمنية)
 
 في [صفحة عن الأداة](https://siteq8.github.io/Hisn/about/ar/) موضع كل إضافة من فصول الكتاب.
 

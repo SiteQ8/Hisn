@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parse, validate } from "../docs/app/parse.mjs";
 import { templates, templateNames, templateLabels } from "../docs/app/templates.mjs";
 
-test("the eight framework blueprints exist", () => {
+test("the eleven framework blueprints exist", () => {
   assert.deepEqual(
     templateNames.slice().sort(),
     ["cis", "gdpr", "hipaa", "iec62443", "iso27001", "nca", "nis2", "pci", "soc2", "swift", "zerotrust"]

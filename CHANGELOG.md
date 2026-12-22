@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.1
+
+- The numbers on the drawings are those of the current editions, and each title or
+  catalog note names its edition. PCI DSS 4.0.1: the web application firewall names
+  Req 6.4 (it was 6.6), stored card numbers 3.5, keys 3.6 and 3.7, the path in
+  transit 4.2, multi factor authentication 8.4, log review 10.4. NCA ECC-2:2024: every
+  number moved, and web application security, 2-15, joins the list of areas. SWIFT
+  CSCF v2026, zero trust, SOC 2, IEC 62443-3-3 and CIS Controls v8.1: the numbers that
+  pointed to a control about something else.
+- A test holds each number to what its clause asks for, so a new one has to be looked
+  up before it is written.
+- 115 tests.
+
 ## 0.8.0
 
 - The drawing is laid out again. A flow no longer passes behind a component or

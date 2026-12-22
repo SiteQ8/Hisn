@@ -9,7 +9,7 @@
 // report looks like.
 
 export const templates = {
-  pci: `title PCI DSS cardholder data environment
+  pci: `title PCI DSS 4.0.1 cardholder data environment
 framework pci
 
 zone internet "Internet" trust=untrusted
@@ -19,29 +19,29 @@ zone cde "Cardholder data environment" trust=secure
 zone mgmt "Management" trust=management
 
 component cardholder "Cardholder" zone=internet type=user
-component waf "Web application firewall" zone=dmz type=waf controls="Req 6.6"
-component web "Payment page" zone=dmz type=server controls="Req 4.1, 2.2"
+component waf "Web application firewall" zone=dmz type=waf controls="Req 6.4"
+component web "Payment page" zone=dmz type=server controls="Req 2.2, 6.4"
 component fw "Segmentation firewall" zone=cde type=firewall controls="Req 1.2, 1.3"
 component app "Payment application" zone=cde type=app controls="Req 6.2"
-component vault "Cardholder data store" zone=cde type=db controls="Req 3.4"
-component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.5, 3.6"
-component siem "Logging and monitoring" zone=mgmt type=siem controls="Req 10.2, 10.6"
-component bastion "Jump host" zone=mgmt type=gateway controls="Req 8.3"
+component vault "Cardholder data store" zone=cde type=db controls="Req 3.5"
+component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.6, 3.7"
+component siem "Logging and monitoring" zone=mgmt type=siem controls="Req 10.2, 10.4"
+component bastion "Jump host" zone=mgmt type=gateway controls="Req 8.4"
 component ids "Intrusion detection" zone=mgmt type=ids controls="Req 11.5"
 component staff "Administrator" zone=corp type=user
 
-flow cardholder -> waf "HTTPS" data=chd controls="Req 4.1"
-flow waf -> web "filtered" data=chd controls="Req 4.1"
+flow cardholder -> waf "HTTPS" data=chd controls="Req 4.2"
+flow waf -> web "filtered" data=chd controls="Req 4.2"
 flow web -> fw "into the CDE" data=chd controls="Req 1.3"
-flow fw -> app "tokenize" data=chd controls="Req 3.4"
-flow app -> vault "store token" data=chd controls="Req 3.4"
-flow app -> hsm "encrypt" data=secret controls="Req 3.5"
+flow fw -> app "tokenize" data=chd controls="Req 3.5"
+flow app -> vault "store token" data=chd controls="Req 3.5"
+flow app -> hsm "encrypt" data=secret controls="Req 3.6"
 flow app -> siem "audit log" data=internal controls="Req 10.2"
-flow staff -> bastion "MFA" data=secret controls="Req 8.3"
-flow bastion -> app "administer" data=internal controls="Req 7.1"
+flow staff -> bastion "MFA" data=secret controls="Req 8.4"
+flow bastion -> app "administer" data=internal controls="Req 7.2"
 flow ids -> fw "inspect traffic" data=internal controls="Req 11.5"`,
 
-  swift: `title SWIFT customer security programme secure zone
+  swift: `title SWIFT customer security programme secure zone, CSCF v2026
 framework swift
 
 zone office "General enterprise" trust=untrusted
@@ -50,23 +50,23 @@ zone secure "SWIFT secure zone" trust=secure
 zone network "SWIFT network" trust=management
 
 component operator "Operator" zone=office type=user
-component oppc "Operator PC" zone=ops type=server controls="CSCF 2.1"
-component jump "Jump server" zone=secure type=gateway controls="CSCF 1.2, 4.1"
-component messaging "Messaging interface" zone=secure type=app controls="CSCF 1.1, 2.2"
+component oppc "Operator PC" zone=ops type=server controls="CSCF 1.4, 2.3"
+component jump "Jump server" zone=secure type=gateway controls="CSCF 1.1, 4.2"
+component messaging "Messaging interface" zone=secure type=app controls="CSCF 1.1, 2.10"
 component comms "Communication interface" zone=secure type=server controls="CSCF 1.1"
-component hsm "Hardware security module" zone=secure type=hsm controls="CSCF 5.1"
+component hsm "Hardware security module" zone=secure type=hsm controls="CSCF 1.1"
 component siem "Monitoring" zone=secure type=siem controls="CSCF 6.4"
-component swiftnet "SWIFTNet" zone=network type=cloud controls="CSCF 2.6"
+component swiftnet "SWIFTNet" zone=network type=cloud
 
 flow operator -> oppc "logon" data=internal controls="CSCF 4.1"
-flow oppc -> jump "restricted path" data=internal controls="CSCF 1.2"
-flow jump -> messaging "operate" data=internal controls="CSCF 1.1"
-flow messaging -> comms "hand off" data=internal controls="CSCF 2.2"
-flow comms -> hsm "sign" data=secret controls="CSCF 5.1"
-flow comms -> swiftnet "send" data=secret controls="CSCF 2.6"
+flow oppc -> jump "restricted path" data=internal controls="CSCF 2.6"
+flow jump -> messaging "operate" data=internal controls="CSCF 5.1"
+flow messaging -> comms "hand off" data=internal controls="CSCF 2.1"
+flow comms -> hsm "sign" data=secret controls="CSCF 2.1"
+flow comms -> swiftnet "send" data=secret controls="CSCF 1.1"
 flow messaging -> siem "log" data=internal controls="CSCF 6.4"`,
 
-  zerotrust: `title Zero trust architecture
+  zerotrust: `title Zero trust architecture, NIST SP 800-207
 framework zerotrust
 
 zone edge "Subject and device" trust=untrusted
@@ -76,10 +76,10 @@ zone plane "Control plane" trust=secure
 
 component subject "Subject" zone=edge type=user
 component device "Device" zone=edge type=server controls="IA-3"
-component pep "Policy enforcement point" zone=data type=gateway controls="800-207 3.1"
+component pep "Policy enforcement point" zone=data type=gateway controls="800-207 section 3"
 component resource "Enterprise resource" zone=data type=app controls="AC-3"
-component pe "Policy engine" zone=plane type=service controls="800-207 3.3"
-component pa "Policy administrator" zone=plane type=service controls="AC-6"
+component pe "Policy engine" zone=plane type=service controls="800-207 section 3.3"
+component pa "Policy administrator" zone=plane type=service controls="AC-24"
 component idm "Identity management" zone=support type=service controls="IA-2"
 component pki "PKI" zone=support type=hsm controls="IA-5"
 component siem "Activity logs" zone=support type=siem controls="AU-6"
@@ -87,10 +87,10 @@ component ti "Threat intelligence" zone=support type=cloud controls="SI-5"
 
 flow subject -> device "uses" data=internal controls="IA-2"
 flow device -> pep "request" data=internal controls="IA-3"
-flow pep -> pa "authorize" data=internal controls="AC-3"
-flow pa -> pe "evaluate" data=internal controls="AC-6"
+flow pep -> pa "authorize" data=internal controls="AC-24"
+flow pa -> pe "evaluate" data=internal controls="AC-24"
 flow pep -> resource "granted session" data=pii controls="AC-3, SC-8"
-flow idm -> pe "identity" data=secret controls="IA-5"
+flow idm -> pe "identity" data=secret controls="IA-4"
 flow pki -> pe "certificates" data=secret controls="IA-5"
 flow siem -> pe "signals" data=internal controls="AU-6"
 flow ti -> pe "intel" data=public controls="SI-5"`,
@@ -167,7 +167,7 @@ component engineer "Engineer" zone=internet type=user
 component cdn "CDN" zone=edge type=proxy controls="CC6.6"
 component lb "Load balancer" zone=edge type=lb controls="CC6.6"
 component api "Application API" zone=appzone type=api controls="CC6.1"
-component worker "Background worker" zone=appzone type=service controls="CC8.1"
+component worker "Background worker" zone=appzone type=service controls="CC6.1"
 component db "Primary database" zone=datazone type=db controls="CC6.1"
 component secrets "Secrets manager" zone=datazone type=hsm controls="CC6.1"
 component backup "Backup store" zone=datazone type=store controls="A1.2"
@@ -185,7 +185,7 @@ flow api -> siem "application log" data=internal controls="CC7.2"
 flow engineer -> bastion "SSO and MFA" data=secret controls="CC6.1"
 flow bastion -> api "deploy" data=internal controls="CC8.1"`,
 
-  iso27001: `title ISO 27001 information security zones
+  iso27001: `title ISO/IEC 27001:2022 information security zones
 framework iso27001
 
 zone internet "Internet" trust=untrusted
@@ -217,7 +217,7 @@ flow app -> keys "encryption keys" data=secret controls="A.8.24"
 flow app -> log "events" data=internal controls="A.8.15"
 flow dlp -> fileshare "inspect" data=internal controls="A.8.12"`,
 
-  iec62443: `title IEC 62443 zones and conduits
+  iec62443: `title IEC 62443-3-3 zones and conduits
 framework iec62443
 
 zone enterprise "Enterprise network" trust=untrusted
@@ -228,10 +228,10 @@ zone safety "Safety instrumented" trust=secure
 
 component erp "Business systems" zone=enterprise type=server controls="SR 5.2"
 component fw "Conduit firewall" zone=idmz type=firewall controls="SR 5.2"
-component mirror "Historian mirror" zone=idmz type=store controls="SR 5.2, 7.3"
+component mirror "Historian mirror" zone=idmz type=store controls="SR 5.2, 7.1"
 component eng "Engineer" zone=operations type=user
 component hmi "Operator HMI" zone=operations type=app controls="SR 1.1, 2.1"
-component historian "Process historian" zone=operations type=store controls="SR 6.1"
+component historian "Process historian" zone=operations type=store controls="SR 3.4"
 component siem "Process monitoring" zone=operations type=siem controls="SR 6.2"
 component plc "Programmable controller" zone=control type=server controls="SR 3.1"
 component io "Field devices" zone=control type=service controls="SR 3.1"
@@ -241,13 +241,13 @@ flow erp -> fw "business data" data=internal controls="SR 5.2"
 flow fw -> mirror "replicate" data=internal controls="SR 5.2"
 flow mirror -> historian "mirrored history" data=internal controls="SR 5.2"
 flow eng -> hmi "operate" data=internal controls="SR 1.1"
-flow hmi -> historian "trend data" data=internal controls="SR 6.1"
+flow hmi -> historian "trend data" data=internal controls="SR 3.1"
 flow hmi -> plc "commands" data=internal controls="SR 3.1"
 flow plc -> io "control loop" data=internal controls="SR 3.1"
 flow plc -> sis "safety interlock" data=internal controls="SR 5.1"
 flow historian -> siem "process events" data=internal controls="SR 6.2"`,
 
-  nca: `title NCA essential cybersecurity controls
+  nca: `title NCA essential cybersecurity controls, ECC-2:2024
 framework nca
 
 zone internet "Internet" trust=untrusted
@@ -257,29 +257,29 @@ zone datacenter "Data centre" trust=secure
 zone soc "Security operations" trust=secure
 
 component external "External user" zone=internet type=user
-component fw "Perimeter firewall" zone=dmz type=firewall controls="ECC 2-7-3"
-component waf "Web application firewall" zone=dmz type=waf controls="ECC 2-6-2"
+component fw "Perimeter firewall" zone=dmz type=firewall controls="ECC 2-5-3"
+component waf "Web application firewall" zone=dmz type=waf controls="ECC 2-15-3"
 component staff "Employee" zone=corporate type=user
-component seg "Internal segmentation firewall" zone=datacenter type=firewall controls="ECC 2-7-1"
-component iam "Identity and access management" zone=datacenter type=service controls="ECC 2-5-3"
-component jump "Privileged access host" zone=datacenter type=gateway controls="ECC 2-5-4"
-component app "Business application" zone=datacenter type=app controls="ECC 2-6-1"
-component data "Sensitive data store" zone=datacenter type=db controls="ECC 2-9-3"
-component keys "Cryptographic key management" zone=datacenter type=hsm controls="ECC 2-10-2"
-component backup "Backup repository" zone=datacenter type=store controls="ECC 2-11-3"
-component siem "Event logs and monitoring" zone=soc type=siem controls="ECC 2-14-3"
+component seg "Internal segmentation firewall" zone=datacenter type=firewall controls="ECC 2-5-3"
+component iam "Identity and access management" zone=datacenter type=service controls="ECC 2-2-3"
+component jump "Privileged access host" zone=datacenter type=gateway controls="ECC 2-2-3"
+component app "Business application" zone=datacenter type=app controls="ECC 2-3-3"
+component data "Sensitive data store" zone=datacenter type=db controls="ECC 2-7-2"
+component keys "Cryptographic key management" zone=datacenter type=hsm controls="ECC 2-8-3"
+component backup "Backup repository" zone=datacenter type=store controls="ECC 2-9-3"
+component siem "Event logs and monitoring" zone=soc type=siem controls="ECC 2-12-3"
 
-flow external -> fw "inbound" data=internal controls="ECC 2-7-3"
-flow fw -> waf "filtered" data=internal controls="ECC 2-6-2"
-flow waf -> seg "into the data centre" data=pii controls="ECC 2-7-1"
-flow seg -> app "application traffic" data=pii controls="ECC 2-6-1"
-flow staff -> jump "privileged access" data=secret controls="ECC 2-5-4"
-flow jump -> app "administer" data=internal controls="ECC 2-5-3"
-flow iam -> app "authenticate" data=secret controls="ECC 2-5-3"
-flow app -> data "read and write" data=pii controls="ECC 2-9-3"
-flow app -> keys "encrypt" data=secret controls="ECC 2-10-2"
-flow data -> backup "scheduled backup" data=pii controls="ECC 2-11-3"
-flow app -> siem "event logs" data=internal controls="ECC 2-14-3"`,
+flow external -> fw "inbound" data=internal controls="ECC 2-5-3"
+flow fw -> waf "filtered" data=internal controls="ECC 2-15-3"
+flow waf -> seg "into the data centre" data=pii controls="ECC 2-5-3"
+flow seg -> app "application traffic" data=pii controls="ECC 2-3-3"
+flow staff -> jump "privileged access" data=secret controls="ECC 2-2-3"
+flow jump -> app "administer" data=internal controls="ECC 2-2-3"
+flow iam -> app "authenticate" data=secret controls="ECC 2-2-3"
+flow app -> data "read and write" data=pii controls="ECC 2-7-2"
+flow app -> keys "encrypt" data=secret controls="ECC 2-8-3"
+flow data -> backup "scheduled backup" data=pii controls="ECC 2-9-3"
+flow app -> siem "event logs" data=internal controls="ECC 2-12-3"`,
 
   nis2: `title NIS2 essential entity network and information systems
 framework nis2
@@ -315,7 +315,7 @@ flow supplier -> gw "supplier integration" data=internal controls="Art. 21(2)(d)
 flow app -> soc "security events" data=internal controls="Art. 21(2)(b)"
 flow soc -> report "notify authority" data=internal controls="Art. 23"`,
 
-  cis: `title CIS controls enterprise environment
+  cis: `title CIS Controls v8.1 enterprise environment
 framework cis
 
 zone internet "Internet" trust=untrusted
@@ -328,19 +328,19 @@ component user "Remote user" zone=internet type=user
 component fw "Network firewall" zone=edge type=firewall controls="CIS 12.2"
 component vpn "Remote access gateway" zone=edge type=gateway controls="CIS 6.4"
 component workstation "Workstation" zone=enterprise type=server controls="CIS 4.1"
-component directory "Account management" zone=servers type=service controls="CIS 5.3"
+component directory "Account management" zone=servers type=service controls="CIS 5.6"
 component app "Business application" zone=servers type=app controls="CIS 16.1"
 component db "Data store" zone=servers type=db controls="CIS 3.11"
 component keys "Key management" zone=servers type=hsm controls="CIS 3.11"
 component backup "Recovery store" zone=servers type=store controls="CIS 11.2"
-component logs "Audit log management" zone=soc type=siem controls="CIS 8.2"
+component logs "Audit log management" zone=soc type=siem controls="CIS 8.9"
 component nids "Network monitoring" zone=soc type=ids controls="CIS 13.3"
 
 flow user -> vpn "remote access" data=secret controls="CIS 6.4"
-flow vpn -> workstation "session" data=internal controls="CIS 4.1"
+flow vpn -> workstation "session" data=internal controls="CIS 13.5"
 flow fw -> vpn "filtered" data=internal controls="CIS 12.2"
-flow workstation -> app "use" data=internal controls="CIS 6.4"
-flow directory -> app "authenticate" data=secret controls="CIS 5.3"
+flow workstation -> app "use" data=internal controls="CIS 6.8"
+flow directory -> app "authenticate" data=secret controls="CIS 6.7"
 flow app -> db "read and write" data=pii controls="CIS 3.11"
 flow app -> keys "encryption keys" data=secret controls="CIS 3.11"
 flow db -> backup "recovery copy" data=pii controls="CIS 11.2"

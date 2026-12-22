@@ -87,8 +87,8 @@ double quotes. An id is a short word with no spaces.
   Classes: `public`, `internal`, `pii`, `chd` (cardholder data), `secret`. A
   component named only in a flow is created automatically.
 
-A control list names the scheme once, so `controls="Req 3.5, 3.6"` means Req 3.5
-and Req 3.6.
+A control list names the scheme once, so `controls="Req 3.6, 3.7"` means Req 3.6
+and Req 3.7.
 
 ```
 title Payment environment
@@ -100,18 +100,18 @@ zone cde "Cardholder data environment" trust=secure
 zone mgmt "Management" trust=management
 
 component cardholder "Cardholder" zone=internet type=user
-component waf "Web application firewall" zone=dmz type=waf controls="Req 6.6"
+component waf "Web application firewall" zone=dmz type=waf controls="Req 6.4"
 component fw "Segmentation firewall" zone=cde type=firewall controls="Req 1.2, 1.3"
 component app "Payment application" zone=cde type=app controls="Req 6.2"
-component vault "Cardholder data store" zone=cde type=db controls="Req 3.4"
-component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.5, 3.6"
+component vault "Cardholder data store" zone=cde type=db controls="Req 3.5"
+component hsm "Key management HSM" zone=cde type=hsm controls="Req 3.6, 3.7"
 component siem "Logging and monitoring" zone=mgmt type=siem controls="Req 10.2"
 
-flow cardholder -> waf "HTTPS" data=chd controls="Req 4.1"
+flow cardholder -> waf "HTTPS" data=chd controls="Req 4.2"
 flow waf -> fw "into the CDE" data=chd controls="Req 1.3"
-flow fw -> app "tokenize" data=chd controls="Req 3.4"
-flow app -> vault "store token" data=chd controls="Req 3.4"
-flow app -> hsm "encrypt" data=secret controls="Req 3.5"
+flow fw -> app "tokenize" data=chd controls="Req 3.5"
+flow app -> vault "store token" data=chd controls="Req 3.5"
+flow app -> hsm "encrypt" data=secret controls="Req 3.6"
 flow app -> siem "audit log" data=internal controls="Req 10.2"
 ```
 
@@ -133,7 +133,7 @@ without opening the review.
 
 Separately from the findings, `check` reports framework coverage: which areas of
 the framework catalog the blueprint speaks to and which it never mentions. A
-control addresses an entry when it starts with it, so `Req 3.4` addresses `Req 3`.
+control addresses an entry when it starts with it, so `Req 3.5` addresses `Req 3`.
 Coverage is a checklist, not a finding, and reaching 100% means the picture
 mentions every area a drawing can show, not that the programme is compliant.
 
@@ -155,7 +155,7 @@ The file is JSON with a label and a list of controls, each with an id and a titl
 - Classify flows honestly. The classification drives the color and most of the
   review, so marking cardholder data as internal hides the finding rather than
   fixing it.
-- Name controls as the framework writes them, such as `Req 3.4`, `CSCF 1.2`,
+- Name controls as the framework writes them, such as `Req 3.5`, `CSCF 1.1`,
   `164.312(e)(1)`, `Art. 32`, `CC6.1`, `A.8.24`, or `SR 5.2`.
 - Be clear with the person about what this is. A blueprint records where a control
   belongs in a design. It is not evidence that the control is implemented, and a

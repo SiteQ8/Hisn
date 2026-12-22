@@ -13,7 +13,7 @@ import { AR, findingAr } from "./report-ar.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 
 function usage() {
   process.stdout.write(
@@ -36,8 +36,8 @@ A blueprint source (a .hisn file):
   title My environment
   framework pci                            any of the framework names below
   zone cde "Cardholder data" trust=secure  untrusted dmz restricted secure management
-  component db "Vault" zone=cde type=db controls="Req 3.4"
-  flow app -> db "store" data=chd controls="Req 3.4"
+  component db "Vault" zone=cde type=db controls="Req 3.5"
+  flow app -> db "store" data=chd controls="Req 3.5"
 
 Frameworks: ${templateNames.join(" ")}.
 Data classes: public internal pii chd secret.
@@ -236,7 +236,7 @@ function cmdControls(args) {
   console.log("");
   for (const c of cat.controls) console.log("  " + (c.id + "              ").slice(0, 16) + c.title);
   console.log("");
-  console.log("  A blueprint control addresses an entry when it starts with it, so Req 3.4 addresses Req 3.");
+  console.log("  A blueprint control addresses an entry when it starts with it, so Req 3.5 addresses Req 3.");
   console.log("  This is a subset chosen for what a drawing can show, not the whole framework.");
   return 0;
 }

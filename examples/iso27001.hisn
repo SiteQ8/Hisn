@@ -1,4 +1,4 @@
-title ISO 27001 information security zones
+title ISO/IEC 27001:2022 information security zones
 framework iso27001
 
 zone internet "Internet" trust=untrusted

@@ -1,6 +1,6 @@
 {
   "name": "hisn",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Draws a security architecture from text, reviews it for missing controls and framework coverage, and compares two revisions to show what a change weakened. Eleven frameworks, or your own control set. No dependencies.",
   "type": "module",
   "bin": {

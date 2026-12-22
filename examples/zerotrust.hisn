@@ -1,4 +1,4 @@
-title Zero trust architecture
+title Zero trust architecture, NIST SP 800-207
 framework zerotrust
 
 zone edge "Subject and device" trust=untrusted
@@ -8,10 +8,10 @@ zone plane "Control plane" trust=secure
 
 component subject "Subject" zone=edge type=user
 component device "Device" zone=edge type=server controls="IA-3"
-component pep "Policy enforcement point" zone=data type=gateway controls="800-207 3.1"
+component pep "Policy enforcement point" zone=data type=gateway controls="800-207 section 3"
 component resource "Enterprise resource" zone=data type=app controls="AC-3"
-component pe "Policy engine" zone=plane type=service controls="800-207 3.3"
-component pa "Policy administrator" zone=plane type=service controls="AC-6"
+component pe "Policy engine" zone=plane type=service controls="800-207 section 3.3"
+component pa "Policy administrator" zone=plane type=service controls="AC-24"
 component idm "Identity management" zone=support type=service controls="IA-2"
 component pki "PKI" zone=support type=hsm controls="IA-5"
 component siem "Activity logs" zone=support type=siem controls="AU-6"
@@ -19,10 +19,10 @@ component ti "Threat intelligence" zone=support type=cloud controls="SI-5"
 
 flow subject -> device "uses" data=internal controls="IA-2"
 flow device -> pep "request" data=internal controls="IA-3"
-flow pep -> pa "authorize" data=internal controls="AC-3"
-flow pa -> pe "evaluate" data=internal controls="AC-6"
+flow pep -> pa "authorize" data=internal controls="AC-24"
+flow pa -> pe "evaluate" data=internal controls="AC-24"
 flow pep -> resource "granted session" data=pii controls="AC-3, SC-8"
-flow idm -> pe "identity" data=secret controls="IA-5"
+flow idm -> pe "identity" data=secret controls="IA-4"
 flow pki -> pe "certificates" data=secret controls="IA-5"
 flow siem -> pe "signals" data=internal controls="AU-6"
 flow ti -> pe "intel" data=public controls="SI-5"

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hisn: security architecture drawn from text, then reviewed</title>
 <meta name="description" content="Write a security architecture as a few lines of text. Hisn draws its zones, components and data flows, and lists every place that names no control. Eleven frameworks to start from, among them PCI DSS, SWIFT CSP, ISO 27001, IEC 62443 and the Saudi ECC.">
-<link rel="stylesheet" href="app/styles.css?v=0.8.0">
+<link rel="stylesheet" href="app/styles.css?v=0.8.1">
 <style>
   @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
   @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
@@ -154,9 +154,9 @@
     <p>MIT licence</p>
   </div>
 </footer>
-<script src="app/viewer.js?v=0.8.0"></script>
-<script src="app/review.js?v=0.8.0"></script>
-<script type="module" src="app/demo.js?v=0.8.0"></script>
+<script src="app/viewer.js?v=0.8.1"></script>
+<script src="app/review.js?v=0.8.1"></script>
+<script type="module" src="app/demo.js?v=0.8.1"></script>
 <!-- guide -->
 <dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
   <div class="sq-in">
@@ -178,7 +178,7 @@
       <div class="sq-step" data-at="#hn-picker" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأطر</span><span data-l="en" lang="en" dir="ltr">Frameworks</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر إطارا من الأحد عشر ليفتح مخططه المرجعي.</span><span data-l="en" lang="en" dir="ltr">Choose one of the eleven to open its reference drawing.</span></p></div>
       <div class="sq-step" data-at="#hn-stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تبدأ المناطق من الأقل ثقة ويزداد الجدار سمكا كلما زادت الثقة، واضغط أي مكون لتتبع بياناته.</span><span data-l="en" lang="en" dir="ltr">Zones start from the least trusted, and the wall gets thicker as trust rises. Press a component to follow its data.</span></p></div>
       <div class="sq-step" data-at=".hn-toolbar" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التكبير والحفظ</span><span data-l="en" lang="en" dir="ltr">Zoom and save</span></h2><p><span data-l="ar" lang="ar" dir="rtl">كبر الرسم أو احفظه صورة تضعها في تقريرك.</span><span data-l="en" lang="en" dir="ltr">Zoom in, or save the drawing as a picture for your report.</span></p></div>
-      <div class="sq-step" data-at="#hn-src" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النص</span><span data-l="en" lang="en" dir="ltr">The text</span></h2><p><span data-l="ar" lang="ar" dir="rtl">غير سطرا فيتغير الرسم، وإذا حذفت الضوابط من مسار صار خطه متقطعا.</span><span data-l="en" lang="en" dir="ltr">Change a line and the drawing follows. A flow that names no control turns dashed.</span></p></div>
+      <div class="sq-step" data-at="#hn-src" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النص</span><span data-l="en" lang="en" dir="ltr">The text</span></h2><p><span data-l="ar" lang="ar" dir="rtl">بدل سطرا فيتغير الرسم، وإذا حذفت الضوابط من مسار صار خطه متقطعا.</span><span data-l="en" lang="en" dir="ltr">Change a line and the drawing follows. A flow that names no control turns dashed.</span></p></div>
       <div class="sq-step" data-at="#hn-review" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المراجعة</span><span data-l="en" lang="en" dir="ltr">The review</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هنا كل موضع لم يذكر له ضابط، ثم مجالات الإطار وما ذكره الرسم منها.</span><span data-l="en" lang="en" dir="ltr">Each place that names no control, then the areas of the framework and which of them the drawing names.</span></p></div>
       <div class="sq-step" data-at=".run dl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">على ملفاتك</span><span data-l="en" lang="en" dir="ltr">On your own files</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تعمل الأداة نفسها على جهازك وفي خط التسليم المستمر.</span><span data-l="en" lang="en" dir="ltr">The same tool runs on your machine and in a delivery pipeline.</span></p></div>
     </div>

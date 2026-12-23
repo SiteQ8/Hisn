@@ -1,12 +1,12 @@
-// Lay out a blueprint as trust tiers. Each zone is a column between two walls, and
+// Lay out a blueprint as trust tiers. Each zone is a framed column, and
 // the columns run from the least trusted on the left to the most trusted on the
 // right, which is how a defence in depth drawing reads. Components stand in rows
 // inside their column.
 //
 // A flow only enters the zones it belongs to. Between neighbouring zones it goes
-// through the two walls that face each other; past other zones it travels round
+// through the two frames that face each other; past other zones it travels round
 // them, above or below; inside a zone it runs down to the next component or along
-// the wall. Labels are placed last, where they cover no component and no other
+// the frame. Labels are placed last, where they cover no component and no other
 // label. Pure and deterministic.
 
 import { TRUST_RANK } from "./parse.mjs";
@@ -14,10 +14,10 @@ import { DATA_LABEL } from "./theme.mjs";
 
 const MARGIN = 26;
 const TITLE_H = 52;
-const PAD = 22;            // from a wall to the components
+const PAD = 22;            // from the frame of a zone to its components
 const ROW_GAP = 40;        // room for a flow and its label between two rows
 const LANE = 26;           // height of one lane above or below the zones
-const TRACK = 11;          // width of one vertical run beside a wall
+const TRACK = 11;          // width of one vertical run beside a frame
 const LINE_H = 17;
 const LABEL_H = 13.5;
 const LEGEND_H = 58;
@@ -57,21 +57,9 @@ export function wrap(text, max, size, lines) {
   });
 }
 
-// a run of straight lines with rounded corners
+// a run of straight lines that turns at right angles
 const num = (v) => String(Math.round(v * 100) / 100);
-function rounded(pts, r) {
-  const at = (p) => num(p[0]) + " " + num(p[1]);
-  let d = "M " + at(pts[0]);
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [p, q, n] = [pts[i - 1], pts[i], pts[i + 1]];
-    const a = Math.hypot(q[0] - p[0], q[1] - p[1]), b = Math.hypot(n[0] - q[0], n[1] - q[1]);
-    const k = Math.min(r, a / 2, b / 2);
-    if (k < 0.5) { d += " L " + at(q); continue; }
-    d += " L " + at([q[0] - ((q[0] - p[0]) / a) * k, q[1] - ((q[1] - p[1]) / a) * k]);
-    d += " Q " + at(q) + ", " + at([q[0] + ((n[0] - q[0]) / b) * k, q[1] + ((n[1] - q[1]) / b) * k]);
-  }
-  return d + " L " + at(pts[pts.length - 1]);
-}
+const path = (pts) => "M " + pts.map((p) => num(p[0]) + " " + num(p[1])).join(" L ");
 
 const overlap = (a, b, m) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + m) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + m);
 
@@ -181,8 +169,8 @@ export function layout(ir) {
     q.forEach((x, n) => { x.f[x.end] = at + (n - k) * step; });
   }
 
-  // gutters: between two walls there is room for the labels in the middle, and for the
-  // vertical runs in tracks beside each wall, so a label only ever covers its own line
+  // gutters: between two zones there is room for the labels in the middle, and for the
+  // vertical runs in tracks beside each frame, so a label only ever covers its own line
   const gutters = bands.slice(1).map(() => ({ label: 0, left: [], right: [], level: [] }));
   for (const f of flows.filter((x) => x.way === "gate")) {
     const right = f.dir > 0;
@@ -193,7 +181,7 @@ export function layout(ir) {
     f.y = f.yl;
     f.g.level.push(f);
   }
-  // a run stands beside the wall where it keeps clear of the other flows
+  // a run stands beside the frame where it keeps clear of the other flows
   for (const g of gutters) {
     const bent = g.level.filter((f) => f.bent);
     const clash = () => {
@@ -286,7 +274,7 @@ export function layout(ir) {
       f.lines = f.text ? wrap(f.text, a.w - 44, LABEL, 2) : [];
       f.spots = [[k % 2 ? X - 9 - wide(f) / 2 : X + 9 + wide(f) / 2, (y0 + y1) / 2]];
     } else if (f.way === "side") {
-      // along the wall, inside the zone, in the first lane that is free
+      // along the frame, inside the zone, in the first lane that is free
       const lo = Math.min(a.row, b.row), hi = Math.max(a.row, b.row);
       const used = (inner["side" + a.col] = inner["side" + a.col] || []);
       let k = 0;
@@ -301,9 +289,9 @@ export function layout(ir) {
       f.spots = gaps.map((y) => [X - wide(f) / 2, y]);
     } else {
       const x0 = right ? a.x + a.w : a.x, x1 = right ? b.x : b.x + b.w;
-      const wallA = right ? bands[a.col].x + bands[a.col].w : bands[a.col].x;
-      const wallB = right ? bands[b.col].x : bands[b.col].x + bands[b.col].w;
-      f.gates = [[wallA, f.ya, a.col], [wallB, f.yb, b.col]];
+      const edgeA = right ? bands[a.col].x + bands[a.col].w : bands[a.col].x;
+      const edgeB = right ? bands[b.col].x : bands[b.col].x + bands[b.col].w;
+      f.gates = [[edgeA, f.ya, a.col], [edgeB, f.yb, b.col]];
       if (f.way === "gate") {
         f.pts = f.bent ? [[x0, f.ya], [f.run.x, f.ya], [f.run.x, f.yb], [x1, f.yb]] : [[x0, f.ya], [x1, f.yb]];
         f.spots = [[f.g.mid, f.y]];
@@ -315,7 +303,7 @@ export function layout(ir) {
       }
     }
     f.gates = f.gates.filter((g) => bands[g[2]].id).map(([gx, gy, col]) => ({ x: r2(gx), y: r2(gy), trust: bands[col].trust }));
-    f.d = rounded(f.pts, 8);
+    f.d = path(f.pts);
     f.lw = wide(f); f.lh = f.lines.length * LABEL_H;
   }
 

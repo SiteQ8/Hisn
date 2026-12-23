@@ -1,11 +1,11 @@
-// Render a laid out blueprint to SVG: the zones as walls that get thicker as trust
-// rises, the components inside them with a glyph and their control references, the
-// flows colored by data classification, an opening in the wall where a flow passes
-// from one zone to another, and a legend. Colors come from the palette and are
+// Render a laid out blueprint to SVG: the zones, darker as trust rises, the
+// components inside them with a glyph and their control references, the flows
+// colored by data classification, an opening in the frame where a flow passes from
+// one zone to another, and a legend. Colors come from the palette and are
 // written as literal attributes so the result renders in any tool; classes are kept
 // so the page can theme it.
 
-import { palette, TRUST_LABEL, DATA_LABEL, CHANGE_LABEL, WALL, GROUND } from "./theme.mjs";
+import { palette, TRUST_LABEL, DATA_LABEL, CHANGE_LABEL, SHADE } from "./theme.mjs";
 import { glyph } from "./icons.mjs";
 import { NAME, SMALL, LABEL, textWidth } from "./layout.mjs";
 
@@ -40,15 +40,13 @@ export function renderSVG(model, P, options) {
   // the zones, behind everything
   for (const b of model.bands) {
     if (!b.id) continue; // what is in no zone stands in the open
-    const wall = WALL[b.trust] || WALL.restricted;
-    const stroke = b.trust === "untrusted" ? P.compStroke : P.wall;
     const status = diff && b.status && b.status !== "same" ? P.change[b.status] : null;
     const x = rtl ? b.x + b.w - 22 : b.x + 22;
     const last = b.y + 14 + b.lines.length * 18;
     const level = TRUST_LABEL[b.trust] || b.trust;
     parts.push(
       `<g class="hn-band" data-band="${esc(b.id)}" data-trust="${b.trust}">` +
-      `<rect class="hn-band-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${P.wall}" fill-opacity="${GROUND[b.trust] || 0}" stroke="${status || stroke}" stroke-width="${wall}"/>` +
+      `<rect class="hn-band-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${P.zone}" fill-opacity="${SHADE[b.trust] || 0}" stroke="${status || P.edge}" stroke-width="${status ? 2.4 : 1.2}"/>` +
       b.lines.map((l, i) => `<text class="hn-band-label" x="${x}" y="${b.y + 28 + i * 18}"${anchor} fill="${P.text}" font-size="14" font-weight="650">${esc(l)}</text>`).join("") +
       (level.toLowerCase() === b.label.toLowerCase() ? "" : `<text class="hn-band-trust" x="${x}" y="${last + 15}"${anchor} fill="${P.dim}" font-size="12">${esc(level)}</text>`) +
       `</g>`
@@ -64,8 +62,7 @@ export function renderSVG(model, P, options) {
     const faded = diff && f.status === "removed" ? ' opacity="0.6"' : "";
     const attrs = `data-flow="${f.id}" data-from="${esc(f.from)}" data-to="${esc(f.to)}" data-data="${f.data}"${f.status ? ` data-status="${f.status}"` : ""}${faded}`;
     for (const g of f.gates) {
-      const t = (WALL[g.trust] || 2) + 1.6;
-      gates.push(`<rect class="hn-gate" x="${(g.x - t / 2).toFixed(1)}" y="${(g.y - 8).toFixed(1)}" width="${t.toFixed(1)}" height="16" fill="${P.bg}"/>`);
+      gates.push(`<rect class="hn-gate" x="${(g.x - 1.5).toFixed(1)}" y="${(g.y - 6).toFixed(1)}" width="3" height="12" fill="${P.bg}"/>`);
     }
     const text = f.lines.length
       ? `<g class="hn-flow-label"><rect class="hn-flow-bg" x="${(f.mx - f.lw / 2 - 4).toFixed(1)}" y="${(f.my - f.lh / 2 - 1).toFixed(1)}" width="${(f.lw + 8).toFixed(1)}" height="${f.lh + 2}" fill="${P.bg}" fill-opacity="${f.boundary ? 1 : 0}"/>` +
@@ -90,7 +87,7 @@ export function renderSVG(model, P, options) {
     parts.push(
       `<g class="hn-comp" data-comp="${esc(c.id)}" data-type="${esc(c.type)}"${c.status ? ` data-status="${c.status}"` : ""}${diff && cst === "removed" ? ' opacity="0.65"' : ""}>` +
       `<title>${esc([c.label, c.type, c.controls.join(", ")].filter(Boolean).join(", "))}</title>` +
-      `<rect class="hn-comp-box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="3" fill="${P.compFill}" stroke="${changed ? P.change[cst] : P.compStroke}" stroke-width="${changed ? 2.4 : 1.2}"${diff && cst === "removed" ? ' stroke-dasharray="6 4"' : ""}/>` +
+      `<rect class="hn-comp-box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${P.compFill}" stroke="${changed ? P.change[cst] : P.compStroke}" stroke-width="${changed ? 2.4 : 1.1}"${diff && cst === "removed" ? ' stroke-dasharray="6 4"' : ""}/>` +
       glyph(c.type, rtl ? c.x + c.w - 34 : c.x + 12, c.y + (c.h - 22) / 2, 22, P.dim) +
       c.lines.map((l, i) => `<text class="hn-comp-label" x="${x}" y="${(y0 + i * LINE_H).toFixed(1)}"${anchor} fill="${P.compText}" font-size="${NAME}" font-weight="600">${esc(l)}</text>`).join("") +
       (c.controlText ? `<text class="hn-comp-controls" x="${x}" y="${(y0 + c.lines.length * LINE_H - 0.6).toFixed(1)}"${anchor} fill="${P.dim}" font-size="${SMALL}">${esc(c.controlText)}</text>` : "") +
@@ -98,10 +95,10 @@ export function renderSVG(model, P, options) {
     );
   }
 
-  // the legend: the walls on one row, the flows on the next
+  // the legend: the zones on one row, the flows on the next
   const rows = [
-    ["Trust", model.trustsUsed.map((t) => [TRUST_LABEL[t] || t, 12, (x, y) =>
-      `<line x1="${x + 4}" y1="${y - 13}" x2="${x + 4}" y2="${y + 3}" stroke="${t === "untrusted" ? P.compStroke : P.wall}" stroke-width="${WALL[t]}"/>`])],
+    ["Trust", model.trustsUsed.map((t) => [TRUST_LABEL[t] || t, 28, (x, y) =>
+      `<rect x="${x}" y="${y - 11}" width="20" height="13" fill="${P.zone}" fill-opacity="${SHADE[t]}" stroke="${P.edge}"/>`])],
     diff
       ? ["Change", ["added", "changed", "removed"].map((k) => [CHANGE_LABEL[k], 28, (x, y) => `<line x1="${x}" y1="${y - 4}" x2="${x + 20}" y2="${y - 4}" stroke="${P.change[k]}" stroke-width="2.6"/>`])]
       : ["Data", [

@@ -4,26 +4,26 @@
    the blueprint again with the other palette, so the drawing needs no variables. */
 
 :root {
-  --hn-bg: #1f1813;
-  --hn-panel: #2a211a;
-  --hn-line: #453829;
-  --hn-text: #f6ecdd;
-  --hn-dim: #bcab97;
-  --hn-accent: #f0a84f;
-  --hn-warn: #f2c063;
-  --hn-high: #ff8f7f;
+  --hn-bg: #0f1c15;
+  --hn-panel: #17271e;
+  --hn-line: #2f4439;
+  --hn-text: #e9eeea;
+  --hn-dim: #a9bab0;
+  --hn-accent: #82cfa7;
+  --hn-warn: #dcb665;
+  --hn-high: #f0914a;
   --hn-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color-scheme: dark;
 }
 .hn-light {
-  --hn-bg: #f6f0e6;
-  --hn-panel: #fffcf7;
-  --hn-line: #ddd2c1;
-  --hn-text: #2a211b;
-  --hn-dim: #6a5c4f;
-  --hn-accent: #96480f;
-  --hn-warn: #8f5a00;
-  --hn-high: #b3261c;
+  --hn-bg: #ffffff;
+  --hn-panel: #f2f6f3;
+  --hn-line: #c7d3cb;
+  --hn-text: #12231a;
+  --hn-dim: #41524a;
+  --hn-accent: #1b6847;
+  --hn-warn: #80580d;
+  --hn-high: #a8241b;
   color-scheme: light;
 }
 
@@ -45,10 +45,10 @@
 /* toolbar */
 .hn-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hn-toolbar .hn-name { font-weight: 650; color: var(--hn-text); margin-inline-end: 8px; }
-.hn-btn { min-height: 36px; padding: 6px 12px; background: var(--hn-panel); color: var(--hn-text); border: 1px solid var(--hn-line); border-radius: 4px; font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.hn-btn { min-height: 36px; padding: 6px 12px; background: var(--hn-panel); color: var(--hn-text); border: 1px solid var(--hn-line); border-radius: 2px; font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; }
 .hn-btn:hover { border-color: var(--hn-dim); }
 .hn-btn:active { background: var(--hn-bg); }
-.hn-toolbar :focus-visible, .hn-review :focus-visible { outline: 3px solid var(--hn-accent); outline-offset: 2px; }
+.hn-toolbar :focus-visible, .hn-review :focus-visible { outline: 2px solid var(--hn-accent); outline-offset: 2px; }
 .hn-spacer { flex: 1; }
 .hn-hint { color: var(--hn-dim); font-size: 14px; }
 

@@ -1,30 +1,26 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Hisn">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> Hisn
 
-# Hisn
+<!-- film -->
+![Ten seconds of Hisn: two flows are typed into a small payment system, it draws them, and the findings appear beside the text](docs/about/flow.gif)
 
-Hisn draws a security architecture from a short text and then reviews it. You name
-the zones, the components in them and the data that moves between them. Hisn draws
-the walls, the crossings and the controls, and lists every place that names no
-control. The result is one HTML file that opens anywhere, with no server and
-nothing to install.
+Write your system in a few lines. It draws it and points at what you forgot to protect.
 
-**Open it in the browser: https://siteq8.github.io/Hisn/**
+**[Open it](https://siteq8.github.io/Hisn/)** | [How it works](https://siteq8.github.io/Hisn/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
+
+You name the zones, the components in them and the data that moves between them.
+Hisn draws the zones and the crossings, and lists every place that names no control.
+The result is one HTML file that opens anywhere, with no server and nothing to
+install.
 
 ![The cardholder data environment of PCI DSS, drawn by Hisn](docs/pci.png)
 
 How to read a drawing:
 
-- Zones stand from the least trusted to the most trusted, and the wall gets thicker
-  as trust rises.
+- Zones stand from the least trusted to the most trusted, and get darker as trust
+  rises.
 - The colour of a flow is the class of the data it carries.
-- An opening in a wall is where a flow crosses it. A flow goes round the zones it
+- An opening in a frame is where a flow crosses it. A flow goes round the zones it
   does not enter.
 - **A dashed flow names no control.**
 
@@ -141,7 +137,7 @@ hisn check design.hisn --catalog internal-baseline.json
 ```
 
 [examples/catalogs/internal-baseline.json](examples/catalogs/internal-baseline.json)
-is a start, and `hisn controls soc2 --json` prints a built in list in the same shape.
+is a start, and `hisn controls soc2 --json` prints a built-in list in the same shape.
 
 ### On paper
 
@@ -299,43 +295,31 @@ assistant, and how to report a review without claiming more than it shows.
   the framework itself.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Hisn is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 11 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes you through an architecture review. Hold your own design against the drawings of Hisn while you read it. When a framework changes its numbers I change them here first, and the comparison shows me which examples to revise.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Hisn compares the drawing of a framework before and after a change and says in a few lines what was gained and what was weakened. Those lines show which examples in the architecture chapter to revise. It adds:
-
-- What a drawing can show of each framework, and what stays outside it (chapter 4, Laws, Regulations, and Standards)
-- Eleven reference drawings to review a design against, among them the cardholder environment and the Saudi ECC (chapter 11, Security Architecture in Practice)
-- The NIST zero trust model as a drawing, with its policy engine and its enforcement point (chapter 12, Zero Trust Architecture)
-- The zones and conduits of IEC 62443 in a control network (chapter 14, Critical Infrastructure and Operational Technology)
-
-The [About page](https://siteq8.github.io/Hisn/about/) shows where each of these lands in the book.
+Hisn is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+اكتب نظامك في سطور، فيرسمه لك ويشير إلى ما نسيت حمايته.
 
-حصن أداة لمهندس الأمن يصف فيها النظام في سطور قليلة، فترسم مناطقه وجدرانها والبيانات التي تنتقل بينها، ثم تبين كل موضع لم يذكر له ضابط.
+**[افتحها](https://siteq8.github.io/Hisn/)** | [شرحها](https://siteq8.github.io/Hisn/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+فصل المعمارية الأمنية في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) يشرح كيف تراجع المؤسسة معماريتها، ومخططات حصن هي ما تقابل به تصميمك وأنت تقرؤه، وإذا غير إطار أرقامه بدلتها هنا أولا ثم قارنت الرسمين لأعرف أي أمثلة الفصل يتغير.
 
-يقارن حصن مخطط الإطار بعد تعديله بما كان عليه، ويذكر في سطور قليلة ما زاد وما ضعف، ومن هذه السطور يعرف ما يتغير في أمثلة فصل المعمارية.
-
-- ما يستطيع الرسم أن يبينه من كل إطار وما يبقى خارجه (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- نموذج انعدام الثقة الذي وضعه NIST مرسوما، وفيه محرك السياسة ونقطة إنفاذها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
-- مناطق IEC 62443 والقنوات بينها في شبكة تحكم صناعي (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- أحد عشر مخططا مرجعيا يقابل بها القارئ تصميمه، منها بيئة بيانات البطاقات والضوابط الأساسية السعودية (الفصل 13، المعمارية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Hisn/about/ar/) موضع كل إضافة من فصول الكتاب.
+حصن من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

@@ -12,7 +12,7 @@
     const svg = root.querySelector(".hn-svg");
     const vp = root.querySelector(".hn-viewport");
     if (!svg || !vp) return null;
-    const bg = opts.bg || "#1f1813";
+    const bg = opts.bg || "#0f1c15";
 
     const state = { x: 0, y: 0, k: 1 };
     function apply() { vp.setAttribute("transform", "translate(" + state.x + "," + state.y + ") scale(" + state.k + ")"); }
@@ -156,15 +156,15 @@
         c.width = W * 2; c.height = H * 2;
         const ctx = c.getContext("2d"); ctx.scale(2, 2);
         ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        ctx.textAlign = "left"; ctx.fillStyle = opts.dim || "#bcab97"; ctx.font = "400 17px " + FONT;
+        ctx.textAlign = "left"; ctx.fillStyle = opts.dim || "#a9bab0"; ctx.font = "400 17px " + FONT;
         ctx.fillText(sub, PAD, 54);
-        ctx.fillStyle = opts.text || "#f6ecdd"; ctx.font = "700 32px " + FONT; ctx.fillText(title, PAD, 92);
-        ctx.strokeStyle = opts.line || "#453829"; ctx.beginPath(); ctx.moveTo(PAD, 108); ctx.lineTo(W - PAD, 108); ctx.stroke();
+        ctx.fillStyle = opts.text || "#e9eeea"; ctx.font = "700 32px " + FONT; ctx.fillText(title, PAD, 92);
+        ctx.strokeStyle = opts.line || "#2f4439"; ctx.beginPath(); ctx.moveTo(PAD, 108); ctx.lineTo(W - PAD, 108); ctx.stroke();
         const areaX = PAD, areaY = 132, areaW = W - 2 * PAD, areaH = H - areaY - 60;
         const scale = Math.min(areaW / o.w, areaH / o.h);
         const dw = o.w * scale, dh = o.h * scale;
         ctx.drawImage(img, areaX + (areaW - dw) / 2, areaY + (areaH - dh) / 2, dw, dh);
-        ctx.fillStyle = opts.accent || "#f0a84f"; ctx.font = "600 19px " + FONT; ctx.textAlign = "right";
+        ctx.fillStyle = opts.accent || "#82cfa7"; ctx.font = "600 19px " + FONT; ctx.textAlign = "right";
         ctx.fillText("Hisn", W - PAD, H - 30);
         c.toBlob(function (b) { download((opts.name || "hisn") + "-card.png", b); });
       });

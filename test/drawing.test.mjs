@@ -8,7 +8,7 @@ import { buildDiff } from "../docs/app/engine.mjs";
 const box = (o) => ({ x: o.x, y: o.y, w: o.w, h: o.h });
 const label = (f) => ({ x: f.mx - f.lw / 2, y: f.my - f.lh / 2, w: f.lw, h: f.lh });
 const meet = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
-// points along a path, close enough together that none can jump over a wall
+// points along a path, close enough together that none can jump over a frame
 function points(d) {
   const n = [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => +m[0]), p = [], out = [];
   for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]);
@@ -45,7 +45,7 @@ test("names are wrapped, not cut", () => {
   }
 });
 
-test("a crossing leaves an opening in both walls", () => {
+test("a crossing leaves an opening in both frames", () => {
   const m = layout(parse('zone a "A" trust=untrusted\nzone b "B" trust=secure\ncomponent x "X" zone=a\ncomponent y "Y" zone=b\nflow x -> y "go"'));
   const [a, b] = m.bands;
   assert.deepEqual(m.flows[0].gates.map((g) => g.x), [a.x + a.w, b.x]);

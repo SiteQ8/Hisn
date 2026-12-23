@@ -9,6 +9,11 @@
 - A hash inside a label no longer starts a comment. A flow named "uses C#" lost its
   controls to it.
 - The curly quotes that a phone types are read as quotes.
+- A new look for the page, the rendered file and the card: white and dark green, right
+  angles, one weight of line. Trust is the shade of a zone, and colour is kept for the
+  data. The pictures in the README are drawn again.
+- The page about the tool reviews `examples/draft.hisn`: each of the four findings with
+  its number on the drawing, and the line that answers it.
 - 125 tests.
 
 ## 0.8.2

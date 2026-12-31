@@ -41,7 +41,7 @@ flow staff -> bastion "MFA" data=secret controls="Req 8.4"
 flow bastion -> app "administer" data=internal controls="Req 7.2"
 flow ids -> fw "inspect traffic" data=internal controls="Req 11.5"`,
 
-  swift: `title SWIFT customer security programme secure zone, CSCF v2026
+  swift: `title SWIFT customer security programme secure zone, CSCF v2027
 framework swift
 
 zone office "General enterprise" trust=untrusted

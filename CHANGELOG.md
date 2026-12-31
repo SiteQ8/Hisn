@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.4
+
+- The SWIFT blueprint and catalog name CSCF v2027, the version to attest against from
+  July to December 2027. The principles and the controls it names did not change.
+
 ## 0.8.3
 
 - A word that is not in the language is a high finding, with its line and what was

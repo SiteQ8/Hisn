@@ -29,7 +29,7 @@ How to read a drawing:
 | Name | Blueprint |
 | --- | --- |
 | `pci` | [PCI DSS cardholder data environment](docs/pci.png), with the requirements of PCI DSS 4.0.1 |
-| `swift` | [SWIFT customer security programme secure zone](docs/swift.png), with the controls of CSCF v2026 |
+| `swift` | [SWIFT customer security programme secure zone](docs/swift.png), with the controls of CSCF v2027 |
 | `zerotrust` | [Zero trust architecture](docs/zerotrust.png), the logical model of NIST SP 800-207 with controls of SP 800-53 Rev. 5 |
 | `hipaa` | [HIPAA security rule ePHI environment](docs/hipaa.png), with the paragraphs of 45 CFR Part 164 |
 | `gdpr` | [GDPR personal data processing](docs/gdpr.png), with article references |

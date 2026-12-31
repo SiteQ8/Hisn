@@ -33,7 +33,7 @@ export const catalogs = {
   },
   swift: {
     label: "SWIFT CSP",
-    note: "The principles of the customer security controls framework, CSCF v2026, that a secure zone diagram can show.",
+    note: "The principles of the customer security controls framework, CSCF v2027, that a secure zone diagram can show.",
     controls: [
       { id: "CSCF 1", title: "Restrict internet access and protect critical systems" },
       { id: "CSCF 2", title: "Reduce attack surface and vulnerabilities" },

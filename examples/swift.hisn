@@ -1,4 +1,4 @@
-title SWIFT customer security programme secure zone, CSCF v2026
+title SWIFT customer security programme secure zone, CSCF v2027
 framework swift
 
 zone office "General enterprise" trust=untrusted
